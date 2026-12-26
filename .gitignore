@@ -7,6 +7,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Application builds and local dependency caches
 node_modules
 dist
 dist-ssr
@@ -43,13 +44,16 @@ dist-ssr
 .npmrc
 .lovable/
 supabase/.temp/
-# Test output, local exports and language build products
+
+# Rust targets, JVM classes and test reports
 target/
 *.class
 *.jar
 coverage/
+.cache/
+*.tsbuildinfo
+
+# Browser backups and raw trial logs can contain names and free-text notes.
 exports/
 *.qqq.json
 *-trials.csv
-.cache/
-*.tsbuildinfo
