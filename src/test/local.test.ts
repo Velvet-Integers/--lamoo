@@ -52,3 +52,26 @@ it("runs the README exercise against the five actual gallery files without an AI
   expect(fetch).not.toHaveBeenCalled();
   expect(budgetOf(saved).used).toBe(0);
 });
+
+it("matches gallery dimensions to the WebP canvas in every shipped frame", () => {
+  for (const frame of FRAMES) {
+    const bytes = readFileSync("public" + frame.src);
+    expect(bytes.toString("ascii", 0, 4), frame.src).toBe("RIFF");
+    expect(bytes.readUInt32LE(4) + 8, frame.src).toBe(bytes.length);
+    expect(bytes.toString("ascii", 8, 12), frame.src).toBe("WEBP");
+
+    // VP8X stores canvas dimensions minus one. VP8 stores two 14-bit dimensions.
+    const chunk = bytes.toString("ascii", 12, 16);
+    let size: number[];
+    if (chunk === "VP8X") {
+      size = [bytes.readUIntLE(24, 3) + 1, bytes.readUIntLE(27, 3) + 1];
+    } else if (chunk === "VP8L") {
+      const packed = bytes.readUInt32LE(21);
+      size = [(packed & 0x3fff) + 1, ((packed >>> 14) & 0x3fff) + 1];
+    } else {
+      expect(chunk, frame.src).toBe("VP8 ");
+      size = [bytes.readUInt16LE(26) & 0x3fff, bytes.readUInt16LE(28) & 0x3fff];
+    }
+    expect(size, frame.src).toEqual([frame.width, frame.height]);
+  }
+});
