@@ -161,6 +161,17 @@ describe("TypeScript release HTML → Rust inspector", () => {
     expect(report.stdout + report.stderr).not.toMatch(/private|question-cow/);
     expect(run(html, true).status).toBe(3);
   });
+  it("rejects a data opt-in under the blank policy even when no rows were imported", () => {
+    const empty = { ...project, dataset: { ...dataset, rows: [] }, states: {} };
+    const { html } = buildRelease(empty, { author: "Lab", licence: "", includeData: true });
+    const report = run(html, true);
+    expect(report.status, report.stderr).toBe(3);
+    expect(JSON.parse(report.stdout)).toMatchObject({
+      includes_data: true,
+      rows: 0,
+      saved_state: false,
+    });
+  });
   it("rejects misleading blank labels and plain exports", () => {
     const bad = release(true).replace("includes the author's data", "starts with blank data");
     expect(run(bad).status).toBe(2);
