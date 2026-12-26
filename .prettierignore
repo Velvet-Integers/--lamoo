@@ -1,14 +1,20 @@
+# Build products and local dependency trees
 node_modules
 dist
 .output
 .vinxi
-pnpm-lock.yaml
-package-lock.json
-bun.lock
-routeTree.gen.ts
-
 .wrangler
 .tanstack
 tools/*/target
-exports
+
+# Lockfiles belong to their package managers
+pnpm-lock.yaml
+package-lock.json
+bun.lock
+
+# TanStack routes and gateway types are regenerated
+routeTree.gen.ts
 src/generated
+
+# Local exports preserve their original CSV and HTML bytes
+exports
