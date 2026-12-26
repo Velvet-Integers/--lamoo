@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   check:
+    name: Lab, JVM and Rust checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -25,19 +26,26 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - name: Prepare Rust
+      - name: Set up Rust, rustfmt and Clippy
         run: |
           rustup default stable
           rustup component add rustfmt clippy
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm test
+      - name: Install the locked dependency graph
+        run: npm ci
+      - name: Check TypeScript boundaries
+        run: npm run typecheck
+      - name: Lint the source tree
+        run: npm run lint
+      - name: Run lab tests in jsdom
+        run: npm test
       - name: Check inspector style and warnings
         working-directory: tools/release-inspector
         run: |
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
-      - run: npm run test:tools
-      - run: npm run build
-      - run: npm run test:preview
+      - name: Pass trial CSV and release HTML through Java and Rust
+        run: npm run test:tools
+      - name: Compile the Nitro server
+        run: npm run build
+      - name: Probe the production build on loopback
+        run: npm run test:preview
