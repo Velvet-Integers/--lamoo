@@ -8,13 +8,16 @@ import tseslint from "typescript-eslint";
 export default tseslint.config(
   {
     ignores: [
+      // Build and framework caches
       "dist",
       ".output",
       ".vinxi",
       ".oj-cache",
       ".wrangler",
       ".tanstack",
+      // Cargo emits its own build tree inside each tool.
       "tools/*/target/**",
+      // Review changes at the route or type generator instead.
       "src/routeTree.gen.ts",
       "src/generated/**",
     ],
