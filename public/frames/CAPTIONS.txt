@@ -1,0 +1,16 @@
+???   /   GALLERY   /   01–05
+
+01   Cold boot          question-cow.webp
+     Three felt question marks hover above a cow studying a laptop.
+
+02   Inspect element    cow-observe.webp
+     A magnifying glass brings a tiny red cube into focus.
+
+03   Patch cable        cow-wire.webp
+     The cow connects a coiled orange cable to a glowing CRT.
+
+04   Smoke test         cow-test.webp
+     Goggles on. One red button, one circuit and a wisp of smoke.
+
+05   Release candidate  cow-field.webp
+     A red paper plane takes flight over the meadow.
