@@ -24,9 +24,10 @@ An **agent** here is a saved task with its inputs, instructions, interface versi
 
 ## Run locally
 
-Use **Node.js 24** with npm. The app needs no account, API key, Java installation or Rust toolchain for the default workflow. Dependencies download on the first install.
+Use **Node.js 24** with npm. The app needs no account, API key, Java installation or Rust toolchain for the default workflow. If you already have the files, start in the project directory with `npm ci`.
 
 ```sh
+git clone https://github.com/Velvet-Integers/--lamoo.git question-mark-lab
 cd question-mark-lab
 npm ci
 npm run dev -- --host 127.0.0.1
@@ -86,7 +87,7 @@ The [local engine](src/lib/lab/local-engine.ts) uses a matrix for a dataset with
 
 Press **Ctrl K** or **⌘ K** and enter `gallery 1`. Switch from **Photo** to **ASCII** and move the pointer across the print. Use the left and right arrows or flick the stack to see another photograph.
 
-The [canvas renderer](src/lib/lab/ascii.ts) samples the photograph into 112 × 72 cells. It maps brightness to characters and draws a circular patch of the original under the pointer. The image here is output from that renderer.
+The [gallery notes](docs/README.md) show each step. The [canvas renderer](src/lib/lab/ascii.ts) samples the photograph into 112 × 72 cells. It maps brightness to characters and draws a circular patch of the original under the pointer. The image here is output from that renderer.
 
 </td>
 </tr>
@@ -264,7 +265,7 @@ Vite exposes `VITE_` values to the browser. Restart development or rebuild after
 
 ### Accounts, sync and sharing
 
-1. Use a fresh Supabase project with email authentication. Review and apply [the migration](drizzle/migrations/0000_lab_storage.sql) once in its SQL editor. It creates four tables, row-level access policies and functions for sharing and joining.
+1. Use a fresh Supabase project with email authentication. Read the [access map](drizzle/README.md), then review and apply [the migration](drizzle/migrations/0000_lab_storage.sql) once in its SQL editor. It creates four tables, row-level access policies and functions for sharing and joining.
 2. Set the two public Supabase values and configure allowed sign-in return URLs for your origin. The browser uses a publishable key. Keep privileged database keys out of this app's client configuration.
 3. Restart the app. Create a private test project, reload it from another browser signed into the same account and check that an unrelated account cannot see it.
 4. For a sharing test, use a non-sensitive release. Check its link in a signed-out browser, revoke the link and reload it. For team access, test joining and removing a member separately.
@@ -312,22 +313,8 @@ The default checks use no live AI or database credentials. Test account isolatio
 | The inspector cannot find a stamp | Use **Release winner**. The ordinary HTML export has no numbered release header. |
 | `java` or `cargo` cannot be found | Install a full JDK or stable Rust as appropriate and reopen the shell. The web app runs independently of both tools. |
 
-## Connect GitHub later
+## Working from a clone
 
-The product name is **???**. The portable repository name is **question-mark-lab**. The distribution includes Git history on `main` with no configured remote. Extract the entire directory, including the hidden `.git` directory. You can inspect it offline.
+The default branch is `main`. Check [Verify the lab](https://github.com/Velvet-Integers/--lamoo/actions/workflows/ci.yml) for the results of the latest push. Keep environment files, exported data and personal backups outside version control.
 
-```sh
-git status
-git log --oneline
-git remote -v
-```
-
-When you have chosen an account, you can use GitHub CLI to create a private repository and push the existing history. Run these commands only when you are ready to connect and upload.
-
-```sh
-gh auth login
-gh auth status
-gh repo create question-mark-lab --private --source=. --remote=origin --push
-```
-
-If you already created an empty remote, use its URL with `git remote add origin` and then `git push -u origin main` instead. Keep `.env.local`, trial files, personal backups and the `exports/` directory out of Git. The repository includes no project-wide open-source licence. Choose distribution terms for the code and cow artwork before a public release.
+This repository includes no project-wide open-source licence for the code or cow artwork.
