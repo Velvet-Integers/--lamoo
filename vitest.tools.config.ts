@@ -3,6 +3,7 @@ import path from "node:path";
 
 export default defineConfig({
   test: {
+    name: "Exports / Java + Rust",
     environment: "node",
     include: ["tools/**/*.test.ts"],
     testTimeout: 60000,
