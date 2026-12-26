@@ -13,7 +13,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "start": "node .output/server/index.mjs"
+    "trials": "java tools/trials/TrialReport.java",
+    "inspect:release": "cargo run --quiet --locked --manifest-path tools/release-inspector/Cargo.toml --",
+    "test:tools": "cargo test --locked --manifest-path tools/release-inspector/Cargo.toml && vitest run --config vitest.tools.config.ts",
+    "start": "node .output/server/index.mjs",
+    "test:preview": "node --experimental-strip-types tools/check-preview.ts"
   },
   "overrides": {
     "rolldown": "1.2.1",

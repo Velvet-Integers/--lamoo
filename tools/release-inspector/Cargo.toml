@@ -1,0 +1,9 @@
+[package]
+name = "release-inspector"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Inspect data embedded in a Question Mark Lab release without executing the document"
+
+[dependencies]
+serde_json = "1"
