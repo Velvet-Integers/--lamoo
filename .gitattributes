@@ -1,7 +1,9 @@
 * text=auto eol=lf
+# Gallery originals and renderer captures must survive checkout byte for byte.
 *.png binary
 *.webp binary
 *.jpg binary
+# Let GitHub collapse regenerated schemas and route maps in reviews.
 src/routeTree.gen.ts linguist-generated=true
 src/generated/** linguist-generated=true
 src/integrations/supabase/types.ts linguist-generated=true
