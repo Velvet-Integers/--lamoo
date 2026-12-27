@@ -1,0 +1,63 @@
+name: Lean proofs and Solana history
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/native.yml"
+      - "tools/sol2lean/**"
+      - "public/sol2lean/**"
+      - "src/lib/lab/native.ts"
+      - "src/components/lab/NativeVerification.tsx"
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      source:
+        type: choice
+        description: History source for the Serum comparison
+        default: mainnet
+        options: [mainnet, archive]
+
+permissions:
+  contents: read
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Select Rust
+        run: rustup default stable
+      - name: Restore pinned build inputs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            .native/sol2lean
+          key: sol2lean-linux-v1-${{ hashFiles('tools/sol2lean/native/bootstrap.py', 'tools/sol2lean/native/engine.py', 'tools/sol2lean/tools/s2l_gen.py') }}
+      - name: Compile Lean SVM and LiteSVM
+        run: python3 tools/sol2lean/native/cli.py setup
+      - name: Exercise the native checker and failure paths
+        run: python3 -m unittest discover -s tools/sol2lean/native -v
+      - name: Verify both ports and replay finalized history
+        env:
+          RPC_URL: ${{ secrets.SOLANA_READONLY_RPC_URL }}
+          SOURCE: ${{ inputs.source }}
+        run: |
+          opts=()
+          if [[ "$SOURCE" == archive ]]; then opts+=(--archive); fi
+          python3 tools/sol2lean/native/cli.py reference "${opts[@]}"
+      - name: Retain the receipt and raw comparisons
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .native/results/
+          if-no-files-found: warn
+          retention-days: 14
