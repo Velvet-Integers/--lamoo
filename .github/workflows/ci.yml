@@ -36,6 +36,8 @@ jobs:
         run: npm run typecheck
       - name: Lint the source tree
         run: npm run lint
+      - name: Compare the Rust model and native and browser Lean generators
+        run: npm run test:sol2lean
       - name: Run lab tests in jsdom
         run: npm test
       - name: Check inspector style and warnings

@@ -2,7 +2,7 @@
 
 Give one task to three different interfaces. Try each one on the same data, time the work, and keep the version that helps.
 
-[Run locally](#run-locally) · [Try the gallery dataset](#the-five-photo-test) · [Team trials](#team-trials) · [Release a tool](#release-a-tool) · [Architecture](#architecture) · [Verification](#verification)
+[Run locally](#run-locally) · [Solana ports](#solana-ports) · [Try the gallery dataset](#the-five-photo-test) · [Team trials](#team-trials) · [Release a tool](#release-a-tool) · [Architecture](#architecture) · [Verification](#verification)
 
 ![The Question Mark Lab home screen with a problem prompt, terminal and a stack of felt cow photographs](docs/images/lab.png)
 
@@ -20,6 +20,7 @@ An **agent** here is a saved task with its inputs, instructions, interface versi
 | Navigate a long public page | Lab → Attach URL | A captured outline, links and alternative ways to organise them |
 | Compare a current process with alternatives | Enterprise | Baseline, trials, reviewer decisions and a CSV |
 | Give someone a reusable interface | Release winner | A numbered HTML file with a credit and optional usage terms |
+| Port an Anchor program to Lean 4 | Solana | Account checks, Lean source, open tasks and replay report review |
 | Continue an earlier experiment | My work | Saved work in this browser or in the signed-in account |
 
 ## Run locally
@@ -107,6 +108,26 @@ The terminal accepts lab commands. It has no access to a system shell. Use **Tab
 | `enterprise`, `work` or `home` | Switch workspaces |
 | `history clear` | Clear saved command history |
 | `clear` | Clear the terminal display |
+
+## Solana ports
+
+Choose **Solana** in the lab, visit `/sol2lean` at your local address, or type `sol2lean` in the terminal. The lab includes the source extractor and Lean generator from [Circular-fi/sol2lean](https://github.com/Circular-fi/sol2lean/tree/a8edd3a64bc4b73963ef1c869d50863b67b4dc82).
+
+![The Survey Desk review shows eleven generated checks, two handlers to implement and one field function without a theorem](docs/images/solana-ports.jpg)
+
+Choose **Try Survey Desk** to run the generator on a [two-instruction Anchor program](tools/sol2lean/survey-desk/src/lib.rs) that opens a survey and marks it ready. Filter the checks for `has_one` to see which surveyor the update requires. Then inspect `Handlers.lean` in **B · Source**. The program still needs both handler bodies even though every account constraint translated.
+
+1. **A · Review** lists the instruction, account, check and error. **Open review in lab** turns the work into rows you can sort, group or tick off. The example has 14 rows covering 11 checks, 2 handler stubs and 1 field function without a generated theorem.
+2. **B · Source** shows each generated file. Download one file or save the whole ZIP with its report and licence notices.
+3. **C · Replay** reads an existing native `s2l-replay --json` report. It checks the program ID and displays disagreements, skipped records, stubs and fidelity. A report is evidence supplied by the user. The browser does not execute the binaries, verify their identity or certify equivalence.
+
+To use your own program, run the following in this checkout with Rust and Cargo installed. Point at the Anchor crate, then import the resulting JSON in **Solana**.
+
+```sh
+npm run sol2lean:model -- ./path/to/your/program -o model.json
+```
+
+Generation runs in a new browser worker using local assets. No RPC, wallet or model API is required. Signed-in projects may sync the review rows when you explicitly open them in the lab. The downloaded source may contain details of the input program. See [the port guide](tools/sol2lean/README.md) for native checks, replay and limitations.
 
 ## Team trials
 
@@ -282,7 +303,7 @@ Before exposing a deployment to other people, add access controls and rate limit
 
 ## Verification
 
-Use Node 24, JDK 21 and stable Rust with Cargo, rustfmt and Clippy for the complete suite. Run from the repository root after `npm ci`.
+Use Node 24, Python 3.11 or newer, JDK 21 and stable Rust with Cargo, rustfmt and Clippy for the complete suite. Run from the repository root after `npm ci`.
 
 ```sh
 npm run typecheck
@@ -291,6 +312,7 @@ npm test
 cargo fmt --check --manifest-path tools/release-inspector/Cargo.toml
 cargo clippy --locked --all-targets --manifest-path tools/release-inspector/Cargo.toml -- -D warnings
 npm run test:tools
+npm run test:sol2lean
 npm run build
 npm run test:preview
 ```

@@ -39,7 +39,7 @@ try {
       await delay(150);
     }
   }
-  for (const path of ["/", "/gallery", "/auth", "/enterprise", "/work"]) {
+  for (const path of ["/", "/gallery", "/auth", "/enterprise", "/work", "/sol2lean"]) {
     const result = await fetch(base + path, {
       redirect: "manual",
       signal: AbortSignal.timeout(8000),
