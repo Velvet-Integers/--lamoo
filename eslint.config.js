@@ -19,6 +19,7 @@ export default tseslint.config(
       "tools/*/target/**",
       "tools/sol2lean/gen/target/**",
       "public/sol2lean/runtime/**",
+      ".native/**",
       // Review changes at the route or type generator instead.
       "src/routeTree.gen.ts",
       "src/generated/**",

@@ -64,3 +64,6 @@ public/sol2lean/runtime/
 *.pyc
 /ports/Gen/
 /model.json
+
+# Local Lean, Lake and replay artifacts
+/.native/

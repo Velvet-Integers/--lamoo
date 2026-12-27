@@ -24,3 +24,6 @@ tools/sol2lean/vendor/
 tools/sol2lean/gen/
 public/sol2lean/runtime/
 public/sol2lean/survey-desk.json
+
+.native/
+public/sol2lean/native.json

@@ -23,7 +23,9 @@
     "start": "node .output/server/index.mjs",
     "test:preview": "node --experimental-strip-types tools/check-preview.ts",
     "sol2lean:model": "cargo run --quiet --locked --manifest-path tools/sol2lean/gen/Cargo.toml --bin s2l-model --",
-    "test:sol2lean": "cargo test --locked --manifest-path tools/sol2lean/gen/Cargo.toml && python3 -I tools/sol2lean/tools/test_s2l_gen.py && node tools/sol2lean/parity.mjs"
+    "test:sol2lean": "cargo test --locked --manifest-path tools/sol2lean/gen/Cargo.toml && python3 -I tools/sol2lean/tools/test_s2l_gen.py && node tools/sol2lean/parity.mjs",
+    "sol2lean:native": "python3 tools/sol2lean/native/cli.py",
+    "test:native": "python3 -m unittest discover -s tools/sol2lean/native -v"
   },
   "overrides": {
     "rolldown": "1.2.1",
