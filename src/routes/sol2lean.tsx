@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import NativeVerification from "@/components/lab/NativeVerification";
 import { Arrow, Label, Mark } from "@/components/lab/Wordmark";
 import { download } from "@/lib/lab/csv";
 import { startRun } from "@/lib/lab/engine";
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/sol2lean")({
       {
         name: "description",
         content:
-          "Turn an Anchor program model into Lean 4 source, inspect account checks and review replay reports locally.",
+          "Turn an Anchor program model into Lean 4 source, verify field theorems and replay Solana mainnet history locally.",
       },
     ],
   }),
@@ -283,11 +284,13 @@ function SolanaPorts() {
                     : "Generate Lean files and Report.json"}
                 </p>
                 <p>
-                  <span className="text-[#ffa25f]">03 / </span>Implement handlers and test the port
+                  <span className="text-[#ffa25f]">03 / </span>Verify proofs and replay mainnet
+                  history
                 </p>
               </div>
             </div>
           </section>
+          <NativeVerification />
           <section className="grid gap-7 border-y border-rule py-7 md:grid-cols-2">
             <div className="min-w-0">
               <h2 className="text-2xl font-bold">Start with a Rust crate</h2>
@@ -305,9 +308,8 @@ function SolanaPorts() {
             <div>
               <h2 className="text-2xl font-bold">What still needs testing?</h2>
               <p className="my-3">
-                Generation produces Lean source and a list of gaps. You still need to implement the
-                handlers, check the theorems with Lean and compare both binaries on the same
-                transactions.
+                After generation, open D · Native to check the field theorems. Implement your
+                handlers and compile a candidate before replaying your own deployed program.
               </p>
               <p>
                 The example uses an actual two-instruction Anchor crate for opening a survey and
@@ -395,8 +397,7 @@ function Results({ port, model, reset }: { port: Port; model: AnchorModel; reset
         ))}
       </div>
       <p className="mt-4 border-l-2 border-signal pl-3 text-sm">
-        Source generated. Lean has not checked the theorems. No transactions have run in this
-        browser.
+        Source generated. Open D · Native to match a proof receipt or start a local run.
       </p>
       {error && (
         <p role="alert" className="my-4 text-signal">
@@ -404,7 +405,7 @@ function Results({ port, model, reset }: { port: Port; model: AnchorModel; reset
         </p>
       )}
       <div className="mt-7 flex flex-wrap gap-2 border-b border-ink">
-        {["Review", "Source", "Replay"].map((s, i) => (
+        {["Review", "Source", "Replay", "Native"].map((s, i) => (
           <button
             key={s}
             className={
@@ -414,7 +415,7 @@ function Results({ port, model, reset }: { port: Port; model: AnchorModel; reset
             aria-pressed={s === view}
             onClick={() => setView(s)}
           >
-            {["A", "B", "C"][i]} · {s}
+            {["A", "B", "C", "D"][i]} · {s}
           </button>
         ))}
       </div>
@@ -535,6 +536,9 @@ function Results({ port, model, reset }: { port: Port; model: AnchorModel; reset
         >
           <code>{port.files[file]}</code>
         </pre>
+      </div>
+      <div hidden={view !== "Native"}>
+        <NativeVerification port={port} program={model.program_id} />
       </div>
       <div hidden={view !== "Replay"}>
         <ReplayView program={model.program_id} />

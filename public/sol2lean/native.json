@@ -1,0 +1,233 @@
+{
+  "format": "lamoo.native.v1",
+  "proof": {
+    "checked": 2,
+    "checkedAt": "2026-12-27T09:35:04Z",
+    "fields": 3,
+    "hashes": {
+      "Holes.lean": "41bc33ba36c79dcc9b5b55e62786130d45b01374f75241745dbec5e7bb625e67",
+      "Proofs.lean": "b8c67b282348e08fd89a87d4dc8e8c1e247b645985a9bca63e67d9c476603f74",
+      "Types.lean": "a82147f5303e774091ff5e002d6e65b1ef398ff6cda502a02e80272b3961ff11",
+      "Validate.lean": "e14e74a1a6bca040085607e66ffa870705ad3d2e8debe7b127ee2a532b2c5a61"
+    },
+    "holes": 0,
+    "lean": "4.36.0",
+    "modelHash": "605fafd89dc2464c60a6f1dd8fa18d7d37f46cd436b3f2331b06df898a6a298e",
+    "module": "SurveyDesk",
+    "program": "Survey1111111111111111111111111111111111111",
+    "revision": "a8edd3a64bc4b73963ef1c869d50863b67b4dc82",
+    "status": "checked",
+    "theorems": [
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "name": "Gen.SurveyDesk.conOpenSurvey_surveyor_spec"
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "name": "Gen.SurveyDesk.conMarkReady_survey_spec"
+      }
+    ],
+    "uncovered": [
+      "conOpenSurvey_survey"
+    ]
+  },
+  "replay": {
+    "baseline": {
+      "ab_known_gap": 0,
+      "ab_match": 7838,
+      "earlier": 0,
+      "fidelity": 7815,
+      "lamports": 7452,
+      "skipped_deployment": 3,
+      "skipped_missing": 0,
+      "stubs": [
+        "L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95",
+        "PLENDj46Y4hhqitNV2WqLqGLrWKAaH2xJHm2UyHgJLY",
+        "PSYAFJTojpfAjYcHMcFdU89s5hwKA6hgihnvD9Hitue",
+        "PSYFiYqguvMXwpDooGdYV6mju92YEbFobbvW617VNcq",
+        "R2y9ip6mxmWUj4pt54jP2hz2dgvMozy9VTSwMWE7evs",
+        "TAPfz9p6pRpeWPqBvZVB58sRqcvX4j6SteZNmyKgV2s",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s",
+        "pSystkitWgLkzprdAvraP8DSBiXwee715wiSXGJe8yr",
+        "strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m",
+        "4Uxu9VuoDYk17Z7WM2kd5USqDLW8dJ6ypC77xZVNpzYX",
+        "4bcFeLv4nydFrsZqV5CgwCVrPhkQKsXtzfy2KyMz7ozM",
+        "4qB3K78VJDWeB74YVpKufHgjrUXjyNhN4vt8WsXMgd26",
+        "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+        "APygy51vntbQQsYmgkF1CeMsAn5Tv1rsVUB6nee3wJpY",
+        "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+        "BL7ivt3mapY7RtnZuUWh4RqS3cfwBHSbqJRq1vzkHCBi",
+        "CRDx2YkdtYtGZXGHZ59wNv1EwKHQndnRc1gT4p8i2vPX",
+        "EARNd3R68fKak3VL7TwDxKHUfp8bD5VJDoBmGMEWAQ2t",
+        "FASQhaZQT53W9eT9wWnPoBFw8xzZDey9TbMmJj6jCQTs",
+        "FYmnBNQ1oEbpjtfcBtZPVgwNATqT64h2WV4d4r4ZSmJK"
+      ],
+      "token_balances": 0,
+      "token_checked": 0,
+      "token_programs": "stub",
+      "transactions": 7838
+    },
+    "candidateHash": "e0b2d377b6ee036fc9077f54d7f786c35ddb1da4097e476fedb87bba690a9512",
+    "capturedAt": "2026-12-27T09:30:09Z",
+    "comparison": {
+      "ab_known_gap": 0,
+      "ab_match": 7838,
+      "earlier": 0,
+      "fidelity": 7815,
+      "lamports": 7452,
+      "skipped_deployment": 3,
+      "skipped_missing": 0,
+      "stubs": [
+        "L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95",
+        "PLENDj46Y4hhqitNV2WqLqGLrWKAaH2xJHm2UyHgJLY",
+        "PSYAFJTojpfAjYcHMcFdU89s5hwKA6hgihnvD9Hitue",
+        "PSYFiYqguvMXwpDooGdYV6mju92YEbFobbvW617VNcq",
+        "R2y9ip6mxmWUj4pt54jP2hz2dgvMozy9VTSwMWE7evs",
+        "TAPfz9p6pRpeWPqBvZVB58sRqcvX4j6SteZNmyKgV2s",
+        "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s",
+        "pSystkitWgLkzprdAvraP8DSBiXwee715wiSXGJe8yr",
+        "strmRqUCoQUgGUan5YhzUZa6KqdzwX5L6FpUxfmKg5m",
+        "4Uxu9VuoDYk17Z7WM2kd5USqDLW8dJ6ypC77xZVNpzYX",
+        "4bcFeLv4nydFrsZqV5CgwCVrPhkQKsXtzfy2KyMz7ozM",
+        "4qB3K78VJDWeB74YVpKufHgjrUXjyNhN4vt8WsXMgd26",
+        "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin",
+        "APygy51vntbQQsYmgkF1CeMsAn5Tv1rsVUB6nee3wJpY",
+        "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+        "BL7ivt3mapY7RtnZuUWh4RqS3cfwBHSbqJRq1vzkHCBi",
+        "CRDx2YkdtYtGZXGHZ59wNv1EwKHQndnRc1gT4p8i2vPX",
+        "EARNd3R68fKak3VL7TwDxKHUfp8bD5VJDoBmGMEWAQ2t",
+        "FASQhaZQT53W9eT9wWnPoBFw8xzZDey9TbMmJj6jCQTs",
+        "FYmnBNQ1oEbpjtfcBtZPVgwNATqT64h2WV4d4r4ZSmJK"
+      ],
+      "token_balances": 0,
+      "token_checked": 0,
+      "token_programs": "stub",
+      "transactions": 7838
+    },
+    "deploymentSlot": 96098730,
+    "finishedAt": "2026-12-27T09:37:41Z",
+    "firstSlot": 96098730,
+    "headSignature": "2nj2KpnAQrf9gQecm2MTLBfz5P7GydcubSmHXoRbbyjx4gBgnrAZoswcUobnx9YC4AFtwrgCGYjC8VizX7sfVRhJ",
+    "historyHash": "7fc6e3ea6d2f59dc35e014ae73453b174257bb4d84928a8342381903352f0cad",
+    "lastSlot": 474166549,
+    "origin": "mainnet-beta",
+    "originalHash": "b619b320e47eb51d1d858c3e93f13adc415bf96560427800a3916f8a857c593c",
+    "program": "msigmtwzgXJHj2ext4XJjCDmpbcMuufFb5cHuwg6Xdt",
+    "reason": "The two binaries agree locally. External calls or historical balances have incomplete coverage.",
+    "revision": "a8edd3a64bc4b73963ef1c869d50863b67b4dc82",
+    "rpcTransactions": 1,
+    "signatures": 7841,
+    "status": "limited"
+  },
+  "revision": "a8edd3a64bc4b73963ef1c869d50863b67b4dc82",
+  "serum": {
+    "checked": 9,
+    "checkedAt": "2026-12-27T09:35:25Z",
+    "fields": 15,
+    "hashes": {
+      "Holes.lean": "d283f1b5ea0ad8835cfd180bef3fb9c0d68c4df30af8e71781a52721c98a9865",
+      "Proofs.lean": "f51717d555de9538decabd107f1ece7ab9e5017d94d3f12c677e91b3339c6458",
+      "Types.lean": "640396a7a084b8347e82e129531df0574e82f351e30ff58ccfcd3114145a8fdc",
+      "Validate.lean": "d838908e357f62d1a296613b85018147cf79f07065b51d82dffe4f299ca0e9b3"
+    },
+    "holes": 0,
+    "lean": "4.36.0",
+    "modelHash": "95834692c95880b0f41928265982140311df2f0dc7d027f82b7f4ce1838fb6dd",
+    "module": "SerumMultisig",
+    "program": "msigmtwzgXJHj2ext4XJjCDmpbcMuufFb5cHuwg6Xdt",
+    "revision": "a8edd3a64bc4b73963ef1c869d50863b67b4dc82",
+    "status": "checked",
+    "theorems": [
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "name": "Gen.SerumMultisig.conCreateTransaction_proposer_spec"
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "name": "Gen.SerumMultisig.conApprove_multisig_spec"
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "name": "Gen.SerumMultisig.conApprove_transaction_spec"
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "name": "Gen.SerumMultisig.conApprove_owner_spec"
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "name": "Gen.SerumMultisig.conSetOwnersAndChangeThreshold_multisig_spec"
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "name": "Gen.SerumMultisig.conSetOwners_multisig_spec"
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "name": "Gen.SerumMultisig.conChangeThreshold_multisig_spec"
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "name": "Gen.SerumMultisig.conExecuteTransaction_multisig_spec"
+      },
+      {
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound",
+          "propext"
+        ],
+        "name": "Gen.SerumMultisig.conExecuteTransaction_transaction_spec"
+      }
+    ],
+    "uncovered": [
+      "conCreateMultisig_multisig",
+      "conCreateTransaction_transaction",
+      "conSetOwnersAndChangeThreshold_multisig_signer",
+      "conSetOwners_multisig_signer",
+      "conChangeThreshold_multisig_signer",
+      "conExecuteTransaction_multisig_signer"
+    ]
+  }
+}
