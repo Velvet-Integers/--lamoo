@@ -20,7 +20,7 @@ An **agent** here is a saved task with its inputs, instructions, interface versi
 | Navigate a long public page | Lab → Attach URL | A captured outline, links and alternative ways to organise them |
 | Compare a current process with alternatives | Enterprise | Baseline, trials, reviewer decisions and a CSV |
 | Give someone a reusable interface | Release winner | A numbered HTML file with a credit and optional usage terms |
-| Port an Anchor program to Lean 4 | Solana | Account checks, Lean source, open tasks and replay report review |
+| Port an Anchor program to Lean 4 | Solana | Lean 4 field proofs, local mainnet replay and comparison receipts |
 | Continue an earlier experiment | My work | Saved work in this browser or in the signed-in account |
 
 ## Run locally
@@ -120,6 +120,9 @@ Choose **Try Survey Desk** to run the generator on a [two-instruction Anchor pro
 1. **A · Review** lists the instruction, account, check and error. **Open review in lab** turns the work into rows you can sort, group or tick off. The example has 14 rows covering 11 checks, 2 handler stubs and 1 field function without a generated theorem.
 2. **B · Source** shows each generated file. Download one file or save the whole ZIP with its report and licence notices.
 3. **C · Replay** reads an existing native `s2l-replay --json` report. It checks the program ID and displays disagreements, skipped records, stubs and fidelity. A report is evidence supplied by the user. The browser does not execute the binaries, verify their identity or certify equivalence.
+4. **D · Native** connects to the local runner or loads its receipt. It checks the four generated Lean source digests against the open port. The opening panel separately shows the last published Survey Desk and Serum Multisig checks.
+
+For Linux setup, your own program, local execution and report interpretation, see [Run native checks](tools/sol2lean/README.md#run-native-checks). [GitHub Actions](https://github.com/Velvet-Integers/--lamoo/actions/workflows/native.yml) runs the native reference checks daily. Replay uses read-only RPC data and local SVMs. The results distinguish binary agreement from how closely the replay reproduced mainnet.
 
 To use your own program, run the following in this checkout with Rust and Cargo installed. Point at the Anchor crate, then import the resulting JSON in **Solana**.
 
