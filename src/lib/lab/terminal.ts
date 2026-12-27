@@ -12,7 +12,9 @@ import { clearHistory, createProject, getLab, pushHistory, sortedProjects } from
 import { LIMITS, truncationNote } from "./types";
 
 export type Line = { kind: "in" | "out" | "err" | "ok" | "head"; text: string };
-type Nav = (to: "/" | "/gallery" | "/enterprise" | "/work" | "/auth" | { lab: string }) => void;
+type Nav = (
+  to: "/" | "/gallery" | "/enterprise" | "/sol2lean" | "/work" | "/auth" | { lab: string },
+) => void;
 
 let lines: Line[] = [];
 let open = false;
@@ -66,6 +68,7 @@ export const COMMANDS: { name: string; usage: string; about: string }[] = [
   },
   { name: "gallery", usage: "gallery [frame number]", about: "Open the film viewer" },
   { name: "enterprise", usage: "enterprise", about: "Open the challenger lab" },
+  { name: "sol2lean", usage: "sol2lean", about: "Port an Anchor model to Lean 4 locally" },
   { name: "work", usage: "work", about: "Open My work" },
   { name: "home", usage: "home", about: "Back to the lab" },
   { name: "history", usage: "history [clear]", about: "Show or clear past commands" },
@@ -233,6 +236,9 @@ export async function execute(raw: string, nav: Nav): Promise<void> {
         text: `Film viewer open at frame ${frameCount(getViewer().index)}: ${FRAMES[getViewer().index]?.caption}.`,
       });
     }
+    case "sol2lean":
+      print({ kind: "ok", text: "Opening Solana ports." });
+      return nav("/sol2lean");
     case "enterprise":
       print({ kind: "ok", text: "Opening the challenger lab." });
       return nav("/enterprise");

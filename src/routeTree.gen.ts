@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as GalleryRouteImport } from './routes/gallery'
+import { Route as Sol2leanRouteImport } from './routes/sol2lean'
 import { Route as WorkRouteImport } from './routes/work'
 import { Route as EnterpriseIndexRouteImport } from './routes/enterprise/index'
 import { Route as EnterpriseIdRouteImport } from './routes/enterprise/$id'
@@ -33,6 +34,11 @@ const AuthRoute = AuthRouteImport.update({
 const GalleryRoute = GalleryRouteImport.update({
   id: '/gallery',
   path: '/gallery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Sol2leanRoute = Sol2leanRouteImport.update({
+  id: '/sol2lean',
+  path: '/sol2lean',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WorkRoute = WorkRouteImport.update({
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/gallery': typeof GalleryRoute
+  '/sol2lean': typeof Sol2leanRoute
   '/work': typeof WorkRoute
   '/enterprise/$id': typeof EnterpriseIdRoute
   '/join/$token': typeof JoinTokenRoute
@@ -87,6 +94,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/gallery': typeof GalleryRoute
+  '/sol2lean': typeof Sol2leanRoute
   '/work': typeof WorkRoute
   '/enterprise/$id': typeof EnterpriseIdRoute
   '/join/$token': typeof JoinTokenRoute
@@ -100,6 +108,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/gallery': typeof GalleryRoute
+  '/sol2lean': typeof Sol2leanRoute
   '/work': typeof WorkRoute
   '/enterprise/$id': typeof EnterpriseIdRoute
   '/join/$token': typeof JoinTokenRoute
@@ -114,6 +123,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/gallery'
+    | '/sol2lean'
     | '/work'
     | '/enterprise/$id'
     | '/join/$token'
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/gallery'
+    | '/sol2lean'
     | '/work'
     | '/enterprise/$id'
     | '/join/$token'
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/gallery'
+    | '/sol2lean'
     | '/work'
     | '/enterprise/$id'
     | '/join/$token'
@@ -151,6 +163,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   GalleryRoute: typeof GalleryRoute
+  Sol2leanRoute: typeof Sol2leanRoute
   WorkRoute: typeof WorkRoute
   EnterpriseIdRoute: typeof EnterpriseIdRoute
   JoinTokenRoute: typeof JoinTokenRoute
@@ -181,6 +194,13 @@ declare module '@tanstack/react-router' {
       path: '/gallery'
       fullPath: '/gallery'
       preLoaderRoute: typeof GalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sol2lean': {
+      id: '/sol2lean'
+      path: '/sol2lean'
+      fullPath: '/sol2lean'
+      preLoaderRoute: typeof Sol2leanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/work': {
@@ -239,6 +259,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   GalleryRoute: GalleryRoute,
+  Sol2leanRoute: Sol2leanRoute,
   WorkRoute: WorkRoute,
   EnterpriseIdRoute: EnterpriseIdRoute,
   JoinTokenRoute: JoinTokenRoute,

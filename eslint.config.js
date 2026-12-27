@@ -17,6 +17,8 @@ export default tseslint.config(
       ".tanstack",
       // Cargo emits its own build tree inside each tool.
       "tools/*/target/**",
+      "tools/sol2lean/gen/target/**",
+      "public/sol2lean/runtime/**",
       // Review changes at the route or type generator instead.
       "src/routeTree.gen.ts",
       "src/generated/**",

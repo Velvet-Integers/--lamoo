@@ -1,4 +1,7 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { preparePortRuntime } from "./tools/sol2lean/runtime";
+
+preparePortRuntime();
 
 export default defineConfig({
   // The Node preset produces .output/server/index.mjs for npm start and the preview probe.

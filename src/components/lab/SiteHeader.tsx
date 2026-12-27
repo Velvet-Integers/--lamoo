@@ -9,6 +9,7 @@ const LINKS = [
   { to: "/", label: "Lab" },
   { to: "/gallery", label: "Gallery" },
   { to: "/enterprise", label: "Enterprise" },
+  { to: "/sol2lean", label: "Solana" },
   { to: "/work", label: "My work" },
 ] as const;
 
@@ -27,7 +28,7 @@ export function SiteHeader() {
           />
           <Wordmark className="h-6" />
         </Link>
-        <nav aria-label="Main" className="hidden justify-center gap-8 md:flex">
+        <nav aria-label="Main" className="hidden justify-center gap-4 md:flex lg:gap-8">
           {LINKS.map((l) => (
             <Link
               key={l.to}

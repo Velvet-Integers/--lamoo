@@ -21,7 +21,9 @@
     "inspect:release": "cargo run --quiet --locked --manifest-path tools/release-inspector/Cargo.toml --",
     "test:tools": "cargo test --locked --manifest-path tools/release-inspector/Cargo.toml && vitest run --config vitest.tools.config.ts",
     "start": "node .output/server/index.mjs",
-    "test:preview": "node --experimental-strip-types tools/check-preview.ts"
+    "test:preview": "node --experimental-strip-types tools/check-preview.ts",
+    "sol2lean:model": "cargo run --quiet --locked --manifest-path tools/sol2lean/gen/Cargo.toml --bin s2l-model --",
+    "test:sol2lean": "cargo test --locked --manifest-path tools/sol2lean/gen/Cargo.toml && python3 -I tools/sol2lean/tools/test_s2l_gen.py && node tools/sol2lean/parity.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1",
@@ -41,7 +43,9 @@
     "@tanstack/react-start": "1.168.61",
     "@tanstack/router-plugin": "1.168.43",
     "clsx": "^2.1.1",
+    "fflate": "0.8.2",
     "motion": "^15.0.3",
+    "pyodide": "0.29.3",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "sonner": "^2.0.7",

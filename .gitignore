@@ -57,3 +57,10 @@ coverage/
 exports/
 *.qqq.json
 *-trials.csv
+
+# The Vite config copies pinned browser runtimes. Local ports may contain private source.
+public/sol2lean/runtime/
+**/__pycache__/
+*.pyc
+/ports/Gen/
+/model.json

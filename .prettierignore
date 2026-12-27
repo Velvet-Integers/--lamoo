@@ -18,3 +18,9 @@ src/generated
 
 # Local exports preserve their original CSV and HTML bytes
 exports
+
+# Keep upstream source bytes identical and skip generated browser assets.
+tools/sol2lean/vendor/
+tools/sol2lean/gen/
+public/sol2lean/runtime/
+public/sol2lean/survey-desk.json

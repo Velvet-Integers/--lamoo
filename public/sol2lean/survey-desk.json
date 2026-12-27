@@ -1,0 +1,150 @@
+{
+  "anchor": "1.2.2",
+  "anchor_lock": "1.2.2",
+  "overflow_checks": true,
+  "parser": "anchor-syn 1.2.2",
+  "name": "survey_desk",
+  "program_id": "Survey1111111111111111111111111111111111111",
+  "instructions": [
+    {
+      "name": "open_survey",
+      "args": [
+        {
+          "name": "job",
+          "ty": "u64"
+        }
+      ],
+      "accounts": "OpenSurvey"
+    },
+    {
+      "name": "mark_ready",
+      "args": [],
+      "accounts": "MarkReady"
+    }
+  ],
+  "accounts": {
+    "MarkReady": {
+      "ix_args": null,
+      "fields": [
+        {
+          "name": "surveyor",
+          "kind": "Signer",
+          "inner": null,
+          "boxed": false,
+          "optional": false,
+          "constraints": []
+        },
+        {
+          "name": "survey",
+          "kind": "Account",
+          "inner": "Survey",
+          "boxed": false,
+          "optional": false,
+          "constraints": [
+            {
+              "kind": "mut",
+              "error": null
+            },
+            {
+              "kind": "has_one",
+              "target": "surveyor",
+              "error": null
+            }
+          ]
+        }
+      ]
+    },
+    "OpenSurvey": {
+      "ix_args": null,
+      "fields": [
+        {
+          "name": "surveyor",
+          "kind": "Signer",
+          "inner": null,
+          "boxed": false,
+          "optional": false,
+          "constraints": [
+            {
+              "kind": "mut",
+              "error": null
+            }
+          ]
+        },
+        {
+          "name": "survey",
+          "kind": "Account",
+          "inner": "Survey",
+          "boxed": false,
+          "optional": false,
+          "constraints": [
+            {
+              "kind": "init",
+              "if_needed": false,
+              "payer": "surveyor",
+              "space": "8 + 32 + 8 + 1",
+              "seeds": null,
+              "init_kind": "program",
+              "args": {}
+            },
+            {
+              "kind": "mut",
+              "error": null
+            },
+            {
+              "kind": "signer",
+              "error": null
+            },
+            {
+              "kind": "rent_exempt",
+              "enforce": true
+            }
+          ]
+        },
+        {
+          "name": "system_program",
+          "kind": "Program",
+          "inner": "System",
+          "boxed": false,
+          "optional": false,
+          "constraints": []
+        }
+      ]
+    }
+  },
+  "types": [
+    {
+      "name": "Survey",
+      "init_space": false,
+      "attr": "account",
+      "fields": [
+        {
+          "name": "surveyor",
+          "ty": "Pubkey"
+        },
+        {
+          "name": "job",
+          "ty": "u64"
+        },
+        {
+          "name": "ready",
+          "ty": "bool"
+        }
+      ],
+      "variants": null,
+      "own_eq": true
+    }
+  ],
+  "errors": null,
+  "consts": {},
+  "fns": {},
+  "ambiguous": {
+    "mark_ready": "a function whose body is not one expression",
+    "open_survey": "a function whose body is not one expression",
+    "survey_desk::mark_ready": "a function whose body is not one expression",
+    "survey_desk::open_survey": "a function whose body is not one expression"
+  },
+  "modules": [
+    "survey_desk"
+  ],
+  "logs": []
+}
