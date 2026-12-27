@@ -1,0 +1,90 @@
+sol2lean
+Copyright 2026 sol2lean contributors
+Licensed under the Apache License, Version 2.0 (LICENSE).
+
+This repository contains or derives from the following third-party works.
+
+Dependencies
+- vendor/lean-svm (git submodule): lean-svm, https://github.com/aeyakovenko/lean-svm, Apache-2.0.
+  vendor/patches/0001-sol2lean-extra-syscalls.patch modifies it (extra syscalls).
+- vendor/anchor-syn-0.14.0: anchor-syn 0.14.0 from crates.io (https://github.com/coral-xyz/anchor),
+  Apache-2.0, with vendor/patches/0002-anchor-syn-0.14-public-constraint-group.patch applied.
+- circular-replay-api-usage (Cargo git dependency of harness/, not vendored): Circular's loader
+  of Replay snapshots into LiteSVM, https://github.com/Circular-fi/circular-replay-api-usage
+  @fe63e49, MIT OR Apache-2.0.
+- gen/anchor-idl/v030: the IDL account structs of anchor-syn 0.30.1
+  (codegen/program/idl.rs), https://github.com/coral-xyz/anchor, Apache-2.0.
+
+Programs ported by the experiments (copies kept here)
+- programs/anchor-vault: MidTermDev/lean-Solana-client, tests/programs/anchor-vault, MIT
+  (programs/anchor-vault/LICENSE).
+  programs/anchor-vault-029 builds the same source with anchor-lang 0.29.0 (its src is a link).
+- programs/multisig: solana-foundation/anchor @0856c92, tests/multisig, Apache-2.0
+  (programs/multisig/LICENSE).
+- programs/serum-multisig-v070: coral-xyz/multisig v0.7.0, Apache-2.0
+  (programs/serum-multisig-v070/LICENSE).
+- ports/Ports/*: hand-written Lean ports of the programs above and of the program-examples below.
+- programs/elf/v0: ELFs built from the sources above; msig-mainnet.so is the deployed
+  Serum multisig, read from Solana mainnet.
+
+Programs fetched, not redistributed
+- solana-developers/program-examples @f766367 (MIT): escrow, token-swap, favorites, realloc
+  (scripts/fetch.sh, run by scripts/setup.sh).
+- protected-reserve (heatwave-dev/heatwave-protected-reserve @9d13377), the program the replay's
+  token rules were validated on, fetched only on demand (scripts/blind.sh setup; the command is in
+  docs/phase1/REPORT.md, "Token state"). It has no license: its source, its deployed ELF, its
+  blind-trial config and everything derived from them (the model, the generated
+  ports/Gen/ProtectedReserve) stay local, never versioned.
+- The Aquadoge presale (teamaquadoge/presale-solana @6245d85), the deployed Anchor 0.29 program the
+  0.29 profile is validated on (scripts/blind.sh setup|capture|replay|skeleton aquadoge). It has no
+  license either: its source, its deployed ELF, its model, the generated ports/Gen/AquadogePresale
+  and blind/aquadoge.json stay local.
+- The lending protocol (FDR-3/lending_protocol @1f2386a), the Circular backend's validation
+  program (docs/circular/REPORT.md). It has no license: its source, its deployed ELF, its model,
+  the generated ports/Gen/LendingProtocol, blind/lending-protocol.json and the snapshots stay
+  local.
+- The WALIEN pool (alien-id/market-sol-contract @3c453b4, programs/walien-pool), blind trial 3
+  (docs/blind/REPORT-3.md). Its repository is MIT, but its `orca_math` module is taken from Orca
+  Whirlpools @8efab65 (2025-12-04), and the Orca License covers that code from 2025-02-27:
+  non-commercial use only, written consent otherwise. Until that is settled it is treated like the
+  programs above: its source, its deployed ELF, its model, the generated ports/Gen/WalienPool, the
+  agents' handlers, blind/walien-pool.json and docs/blind/walien-pool/ stay local. Its mainnet
+  capture (phase1/corpus/walien-pool-*) is public chain data.
+
+Programs of the blind trials under a license (docs/blind/): what derives from them is versioned;
+their sources are fetched, not versioned (scripts/blind.sh fetch <name>)
+- truth-net: Vermont-Secure-Computing/truth-net @29a0b1c, Apache-2.0 (the license text is this
+  repository's LICENSE). Its authors added the license on 2026-12-02 (commit 34b83d9) and stated
+  that it covers 29a0b1c, the deployed version:
+  https://github.com/Vermont-Secure-Computing/truth-net/issues/73#issuecomment-7361895742
+  Its deployed ELF, read from mainnet: programs/elf/v0/truth-net.so. Derived from its source
+  (translations, not copies): its model (gen/models/truth-net.json), the generated
+  ports/Gen/TruthNet (its Handlers.lean: round 2's run 1), the agents' handlers
+  (docs/blind/truth-net/Handlers-run1.lean, docs/blind/truth-net/round1/Handlers-run<i>.lean).
+- orrery: orrery-node/orrery @6c04e0f, MIT, Copyright (c) 2026 Orrery contributors
+  (licenses/orrery-MIT.txt). Its deployed ELF, read from mainnet: programs/elf/v0/orrery.so.
+  Derived from its source (translations, not copies): its model (gen/models/orrery.json), the
+  generated ports/Gen/Orrery, the agents' handlers (docs/blind/orrery/Handlers-run<i>.lean) and
+  the scenario harness/src/scenarios/orrery.rs.
+- ncn-snapshot: solana-foundation/solana-governance @2cc40ba, ncn/programs/ncn-snapshot,
+  Apache-2.0 (the license text is this repository's LICENSE). As for orrery: its deployed ELF
+  (programs/elf/v0/ncn-snapshot.so), and derived from its source gen/models/ncn-snapshot.json,
+  ports/Gen/NcnSnapshot, docs/blind/ncn-snapshot/Handlers-run<i>.lean and
+  harness/src/scenarios/ncn_snapshot.rs.
+- bootstrap-bond: BootstrapToken/bootstrap-bond-program @2a52dc5,
+  programs/bootstrap_bond_program, MIT, Copyright (c) 2026 Bootstrap Revival contributors
+  (licenses/bootstrap-bond-MIT.txt). Its deployed ELF, read from mainnet:
+  programs/elf/v0/bootstrap-bond.so; the version that ran before its upgrade, rebuilt from the
+  loader buffer's writes on mainnet: programs/elf/v0/bootstrap-bond.earlier-420180449.so. Derived
+  from its source (translations, not copies): its model (gen/models/bootstrap-bond.json), the
+  generated ports/Gen/BootstrapBond and the agents' handlers
+  (docs/blind/bootstrap-bond/Handlers-run<i>.lean).
+- holderscan-dca: HolderScan/holderscan-dca @fc29044 (OtterSec's tag object 654ac0b),
+  programs/holderscan-dca, Apache-2.0, Copyright 2026 HolderScan
+  (licenses/holderscan-dca-Apache-2.0.txt). Its deployed ELF, read from mainnet:
+  programs/elf/v0/holderscan-dca.so. Derived from its source (translations, not copies): its
+  model (gen/models/holderscan-dca.json), the generated ports/Gen/HolderScanDca and the agents'
+  handlers (docs/blind/holderscan-dca/Handlers-run<i>.lean).
+
+Data
+- phase1/corpus: transactions and account states read from Solana mainnet (public chain data).
