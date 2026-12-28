@@ -1,3 +1,4 @@
+import ExperimentDesk from "@/components/lab/ExperimentDesk";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import NativeVerification from "@/components/lab/NativeVerification";
@@ -208,6 +209,9 @@ function SolanaPorts() {
                 <button className={button} onClick={() => void load()} disabled={!!status}>
                   Try Survey Desk
                 </button>
+                <a className={button} href="#execution-lab">
+                  Execution lab ↓
+                </a>
               </div>
               <p className="mt-4 max-w-[55ch] text-sm text-muted-foreground">
                 Up to 1.5 MB. The first run loads about 12 MB of tools from this site. Your model
@@ -291,6 +295,7 @@ function SolanaPorts() {
             </div>
           </section>
           <NativeVerification />
+          <ExperimentDesk />
           <section className="grid gap-7 border-y border-rule py-7 md:grid-cols-2">
             <div className="min-w-0">
               <h2 className="text-2xl font-bold">Start with a Rust crate</h2>
