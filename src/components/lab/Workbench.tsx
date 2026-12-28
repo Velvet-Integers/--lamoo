@@ -1,3 +1,4 @@
+import { VariantStudio } from "./VariantStudio";
 import { aiEnabled } from "@/lib/lab/features";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -688,11 +689,28 @@ export function Workbench({ project: p }: { project: Project }) {
           )}
           {!rev ? null : (
             <>
-              {rev.engine === "local" && (
-                <p className="mb-4 border border-signal px-4 py-2 font-mono text-xs">
-                  <span className="text-signal">LOCAL MODE.</span> These three were arranged by
-                  fixed rules from your own data. No AI was used and nothing was interpreted.
-                </p>
+              {rev.engine === "local" && rev.notes[0]?.startsWith("Manually tuned") ? (
+                <p className="mb-4 font-mono text-xs">{rev.notes[0]}</p>
+              ) : (
+                rev.engine === "local" && (
+                  <p className="mb-4 border border-signal px-4 py-2 font-mono text-xs">
+                    <span className="text-signal">LOCAL MODE.</span> These three were arranged by
+                    fixed rules from your own data. No AI was used and nothing was interpreted.
+                  </p>
+                )
+              )}
+              {!p.release && rev.specs.length > 1 && (
+                <VariantStudio
+                  key={p.id + ":" + rev.id}
+                  p={p}
+                  base={rev}
+                  locked={busy || p.paused || !!attempt}
+                  onApply={(i) => {
+                    setTab(i);
+                    setAttempt(null);
+                    setReleaseAsk(false);
+                  }}
+                />
               )}
               <div
                 role="tablist"

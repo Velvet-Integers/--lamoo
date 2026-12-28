@@ -1,3 +1,4 @@
+import { observer, events, type Metric } from "@/lib/lab/studio";
 import { useEffect, useMemo, useRef } from "react";
 import { buildDocument } from "@/lib/lab/sandbox";
 import type { Spec, TestResult } from "@/lib/lab/types";
@@ -8,6 +9,8 @@ type Props = {
   initialState?: unknown;
   title: string;
   hidden?: boolean;
+  compact?: boolean;
+  observe?: ((key: Metric) => void) | undefined;
   onReady?: (r: { tests: TestResult[]; renderMs: number }) => void;
   onState?: (state: unknown) => void;
   onInteraction?: (n: number) => void;
@@ -22,15 +25,21 @@ export function SandboxFrame({
   initialState,
   title,
   hidden,
+  compact,
+  observe,
   onReady,
   onState,
   onInteraction,
 }: Props) {
   const ref = useRef<HTMLIFrameElement>(null);
-  const cb = useRef({ onReady, onState, onInteraction });
-  cb.current = { onReady, onState, onInteraction };
+  const cb = useRef({ onReady, onState, onInteraction, observe });
+  cb.current = { onReady, onState, onInteraction, observe };
   const first = useRef(initialState);
-  const doc = useMemo(() => buildDocument(spec, first.current), [spec]);
+  const consent = !!observe;
+  const doc = useMemo(() => {
+    const html = buildDocument(spec, first.current);
+    return consent ? html.replace("</body>", observer + "</body>") : html;
+  }, [spec, consent]);
 
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
@@ -42,9 +51,11 @@ export function SandboxFrame({
         renderMs?: number;
         state?: unknown;
         n?: number;
+        event?: Metric;
       } | null;
       if (!d || d.q !== "???") return;
-      if (d.type === "ready" && Array.isArray(d.tests))
+      if (d.type === "cue" && d.event && events.includes(d.event)) cb.current.observe?.(d.event);
+      else if (d.type === "ready" && Array.isArray(d.tests))
         cb.current.onReady?.({ tests: d.tests.slice(0, 30), renderMs: Number(d.renderMs) || 0 });
       else if (d.type === "state") cb.current.onState?.(d.state);
       else if (d.type === "interaction")
@@ -61,7 +72,7 @@ export function SandboxFrame({
       srcDoc={doc}
       sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
       referrerPolicy="no-referrer"
-      className={`h-[640px] max-h-[78vh] w-full border border-ink bg-paper ${hidden ? "hidden" : "block"}`}
+      className={`${compact ? "h-[410px]" : "h-[640px]"} max-h-[78vh] w-full border border-ink bg-paper ${hidden ? "hidden" : "block"}`}
     />
   );
 }
