@@ -7,6 +7,8 @@ on:
       - "tools/sol2lean/**"
       - "public/sol2lean/**"
       - "src/lib/lab/native.ts"
+      - "src/lib/lab/connect/api.server.ts"
+      - "src/lib/lab/connect/services.server.ts"
       - "src/components/lab/NativeVerification.tsx"
   schedule:
     - cron: "17 5 * * *"

@@ -39,9 +39,19 @@ jobs:
         run: |
           python3 tools/experiments/collect.py run --out .native/artifacts/recorded/experiments.json
           python3 tools/experiments/check.py .native/artifacts/recorded/experiments.json
+      - name: Resolve the monitored program on scheduled runs
+        id: watch
+        if: github.event_name == 'schedule' && vars.LAB_PROGRAM_ID != ''
+        env:
+          LAB_PROGRAM_ID: ${{ vars.LAB_PROGRAM_ID }}
+          HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+        run: |
+          test -n "$HELIUS_API_KEY" || { echo "Set HELIUS_API_KEY to enable monitoring"; exit 1; }
+          signature="$(python3 -I tools/experiments/watch.py)"
+          echo "signature=$signature" >> "$GITHUB_OUTPUT"
       - name: Fetch historical state and replay on Agave
         env:
-          SIGNATURE: ${{ inputs.signature }}
+          SIGNATURE: ${{ inputs.signature || steps.watch.outputs.signature }}
         run: |
           tx="${SIGNATURE:-3HgM2g6aYYV9yTSjd59qoNnK9bpq5x3DkGugzYeL5P5Rttu8mcpSGgJzwm4oiMhDA14N1bDcaTPQwMgZJ98Lp2RB}"
           python3 tools/experiments/collect.py run --signature "$tx" --out .native/artifacts/historical/experiments.json 2>provider.log || {
