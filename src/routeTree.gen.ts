@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as Sol2leanRouteImport } from './routes/sol2lean'
 import { Route as WorkRouteImport } from './routes/work'
@@ -19,6 +20,7 @@ import { Route as EnterpriseIdRouteImport } from './routes/enterprise/$id'
 import { Route as JoinTokenRouteImport } from './routes/join/$token'
 import { Route as LabIdRouteImport } from './routes/lab/$id'
 import { Route as SharedTokenRouteImport } from './routes/shared/$token'
+import { Route as V1ActionRouteImport } from './routes/v1/$action'
 import { Route as ApiLabGenerateRouteImport } from './routes/api/lab/generate'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +31,11 @@ const IndexRoute = IndexRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConnectRoute = ConnectRouteImport.update({
+  id: '/connect',
+  path: '/connect',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GalleryRoute = GalleryRouteImport.update({
@@ -71,6 +78,11 @@ const SharedTokenRoute = SharedTokenRouteImport.update({
   path: '/shared/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const V1ActionRoute = V1ActionRouteImport.update({
+  id: '/v1/$action',
+  path: '/v1/$action',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiLabGenerateRoute = ApiLabGenerateRouteImport.update({
   id: '/api/lab/generate',
   path: '/api/lab/generate',
@@ -80,6 +92,7 @@ const ApiLabGenerateRoute = ApiLabGenerateRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/connect': typeof ConnectRoute
   '/gallery': typeof GalleryRoute
   '/sol2lean': typeof Sol2leanRoute
   '/work': typeof WorkRoute
@@ -87,12 +100,14 @@ export interface FileRoutesByFullPath {
   '/join/$token': typeof JoinTokenRoute
   '/lab/$id': typeof LabIdRoute
   '/shared/$token': typeof SharedTokenRoute
+  '/v1/$action': typeof V1ActionRoute
   '/enterprise/': typeof EnterpriseIndexRoute
   '/api/lab/generate': typeof ApiLabGenerateRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/connect': typeof ConnectRoute
   '/gallery': typeof GalleryRoute
   '/sol2lean': typeof Sol2leanRoute
   '/work': typeof WorkRoute
@@ -100,6 +115,7 @@ export interface FileRoutesByTo {
   '/join/$token': typeof JoinTokenRoute
   '/lab/$id': typeof LabIdRoute
   '/shared/$token': typeof SharedTokenRoute
+  '/v1/$action': typeof V1ActionRoute
   '/enterprise': typeof EnterpriseIndexRoute
   '/api/lab/generate': typeof ApiLabGenerateRoute
 }
@@ -107,6 +123,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/connect': typeof ConnectRoute
   '/gallery': typeof GalleryRoute
   '/sol2lean': typeof Sol2leanRoute
   '/work': typeof WorkRoute
@@ -114,6 +131,7 @@ export interface FileRoutesById {
   '/join/$token': typeof JoinTokenRoute
   '/lab/$id': typeof LabIdRoute
   '/shared/$token': typeof SharedTokenRoute
+  '/v1/$action': typeof V1ActionRoute
   '/enterprise/': typeof EnterpriseIndexRoute
   '/api/lab/generate': typeof ApiLabGenerateRoute
 }
@@ -122,6 +140,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/connect'
     | '/gallery'
     | '/sol2lean'
     | '/work'
@@ -129,12 +148,14 @@ export interface FileRouteTypes {
     | '/join/$token'
     | '/lab/$id'
     | '/shared/$token'
+    | '/v1/$action'
     | '/enterprise/'
     | '/api/lab/generate'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/connect'
     | '/gallery'
     | '/sol2lean'
     | '/work'
@@ -142,12 +163,14 @@ export interface FileRouteTypes {
     | '/join/$token'
     | '/lab/$id'
     | '/shared/$token'
+    | '/v1/$action'
     | '/enterprise'
     | '/api/lab/generate'
   id:
     | '__root__'
     | '/'
     | '/auth'
+    | '/connect'
     | '/gallery'
     | '/sol2lean'
     | '/work'
@@ -155,6 +178,7 @@ export interface FileRouteTypes {
     | '/join/$token'
     | '/lab/$id'
     | '/shared/$token'
+    | '/v1/$action'
     | '/enterprise/'
     | '/api/lab/generate'
   fileRoutesById: FileRoutesById
@@ -162,6 +186,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
+  ConnectRoute: typeof ConnectRoute
   GalleryRoute: typeof GalleryRoute
   Sol2leanRoute: typeof Sol2leanRoute
   WorkRoute: typeof WorkRoute
@@ -169,6 +194,7 @@ export interface RootRouteChildren {
   JoinTokenRoute: typeof JoinTokenRoute
   LabIdRoute: typeof LabIdRoute
   SharedTokenRoute: typeof SharedTokenRoute
+  V1ActionRoute: typeof V1ActionRoute
   EnterpriseIndexRoute: typeof EnterpriseIndexRoute
   ApiLabGenerateRoute: typeof ApiLabGenerateRoute
 }
@@ -187,6 +213,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/connect': {
+      id: '/connect'
+      path: '/connect'
+      fullPath: '/connect'
+      preLoaderRoute: typeof ConnectRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gallery': {
@@ -245,6 +278,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SharedTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/v1/$action': {
+      id: '/v1/$action'
+      path: '/v1/$action'
+      fullPath: '/v1/$action'
+      preLoaderRoute: typeof V1ActionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/lab/generate': {
       id: '/api/lab/generate'
       path: '/api/lab/generate'
@@ -258,6 +298,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
+  ConnectRoute: ConnectRoute,
   GalleryRoute: GalleryRoute,
   Sol2leanRoute: Sol2leanRoute,
   WorkRoute: WorkRoute,
@@ -265,6 +306,7 @@ const rootRouteChildren: RootRouteChildren = {
   JoinTokenRoute: JoinTokenRoute,
   LabIdRoute: LabIdRoute,
   SharedTokenRoute: SharedTokenRoute,
+  V1ActionRoute: V1ActionRoute,
   EnterpriseIndexRoute: EnterpriseIndexRoute,
   ApiLabGenerateRoute: ApiLabGenerateRoute,
 }

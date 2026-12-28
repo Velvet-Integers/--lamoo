@@ -1,0 +1,53 @@
+.jack label {
+  display: grid;
+  gap: 7px;
+  font: 500 13px/1.45 var(--font-mono);
+  min-width: 0;
+}
+.jack :is(input[type="text"], select) {
+  border: 1px solid var(--rule);
+  width: 100%;
+  min-width: 0;
+  background: var(--background);
+  color: var(--ink);
+  padding: 10px 12px;
+  font: 400 15px/1.4 var(--font-mono);
+}
+.jack :is(button, input, select):focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+.jack :is(button, input, select):disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.jack input[type="checkbox"] {
+  accent-color: var(--ink);
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.jack-panel {
+  border: 1px solid var(--ink);
+  padding: clamp(16px, 4.3vw, 44px);
+  overflow-wrap: anywhere;
+}
+.jack-panel > * + * {
+  margin-top: 18px;
+}
+.jack pre {
+  padding: 18px;
+  overflow: auto;
+  max-height: 360px;
+  background: var(--terminal);
+  color: var(--terminal-foreground);
+  font: 400 12px/1.6 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.jack p {
+  line-height: 1.6;
+}
+.jack button {
+  white-space: normal;
+}

@@ -10,6 +10,7 @@ const LINKS = [
   { to: "/gallery", label: "Gallery" },
   { to: "/enterprise", label: "Enterprise" },
   { to: "/sol2lean", label: "Solana" },
+  { to: "/connect", label: "Connect" },
   { to: "/work", label: "My work" },
 ] as const;
 
@@ -28,7 +29,7 @@ export function SiteHeader() {
           />
           <Wordmark className="h-6" />
         </Link>
-        <nav aria-label="Main" className="hidden justify-center gap-4 md:flex lg:gap-8">
+        <nav aria-label="Main" className="hidden justify-center gap-3 lg:flex xl:gap-8">
           {LINKS.map((l) => (
             <Link
               key={l.to}
@@ -52,7 +53,7 @@ export function SiteHeader() {
             <span className="keycap hidden sm:inline-flex">^K</span>
           </button>
           <Dialog.Root open={menu} onOpenChange={setMenu}>
-            <Dialog.Trigger className="btn-line h-9 !px-3 md:hidden" aria-label="Open menu">
+            <Dialog.Trigger className="btn-line h-9 !px-3 lg:hidden" aria-label="Open menu">
               Menu
             </Dialog.Trigger>
             <Dialog.Portal>
