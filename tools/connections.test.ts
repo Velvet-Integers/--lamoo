@@ -66,6 +66,9 @@ describe("Lab API", () => {
       expect(d.sha256).toBe(await digest(d.html));
       expect(d.html.includes("question-cow.webp")).toBe(includeData);
       expect(d.html).toContain("default-src 'none'");
+      const css = readFileSync("src/styles/embedded.css", "utf8");
+      expect(css.trim().length).toBeGreaterThan(0);
+      expect(d.html).toContain("<style>" + css + "</style>");
     }
   });
   it("validates the published Agave capture and refuses edited files", async () => {
@@ -143,6 +146,8 @@ if (cdp)
     expect(reports).toHaveLength(6);
     for (const r of reports) {
       expect(tally(r.tests).ran).toBeGreaterThan(2);
+      expect(r.tests.filter((t) => t.status === "fail")).toEqual([]);
+      expect(r.tests.find((t) => t.name === "Page fits viewport")?.pass).toBe(true);
       expect(r.tests.find((t) => t.name === "Control responds")?.pass).toBe(true);
     }
   });

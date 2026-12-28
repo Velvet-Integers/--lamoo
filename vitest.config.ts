@@ -5,6 +5,8 @@ import path from "node:path";
 export default defineConfig({
   plugins: [react()],
   test: {
+    // Preserve the embedded document stylesheet when Vite resolves .css?raw in tests.
+    css: { include: [/embedded\.css/] },
     name: "Lab / jsdom",
     environment: "jsdom",
     globals: true,

@@ -3,6 +3,8 @@ import path from "node:path";
 
 export default defineConfig({
   test: {
+    // Preserve the embedded document stylesheet when Vite resolves .css?raw in tests.
+    css: { include: [/embedded\.css/] },
     name: "Exports / Java + Rust",
     environment: "node",
     include: ["tools/**/*.test.ts"],
