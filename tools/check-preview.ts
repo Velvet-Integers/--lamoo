@@ -1,6 +1,6 @@
 // Exercise the production server as a new visitor on a private loopback port.
 import { strict as assert } from "node:assert";
-import { spawn } from "node:child_process";
+import { spawn, execFileSync } from "node:child_process";
 import { once } from "node:events";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:net";
@@ -15,6 +15,7 @@ assert(address && typeof address !== "string");
 const { port } = address;
 await new Promise<void>((resolve, reject) => reserved.close((e) => (e ? reject(e) : resolve())));
 const base = "http://" + host + ":" + port;
+const apiKey = crypto.randomUUID();
 const child = spawn(process.execPath, [".output/server/index.mjs"], {
   env: {
     ...process.env,
@@ -23,6 +24,16 @@ const child = spawn(process.execPath, [".output/server/index.mjs"], {
     NITRO_HOST: host,
     NITRO_PORT: String(port),
     LOVABLE_API_KEY: "",
+    LAB_API_KEY: apiKey,
+    ANTHROPIC_API_KEY: "",
+    BROWSERBASE_API_KEY: "",
+    BROWSERBASE_PROJECT_ID: "",
+    HELIUS_API_KEY: "",
+    NANGO_SECRET_KEY: "",
+    POSTHOG_REGION: "",
+    POSTHOG_PROJECT_ID: "",
+    POSTHOG_PERSONAL_API_KEY: "",
+    GITHUB_ACTIONS_TOKEN: "",
   },
   stdio: "inherit",
 });
@@ -39,7 +50,7 @@ try {
       await delay(150);
     }
   }
-  for (const path of ["/", "/gallery", "/auth", "/enterprise", "/work", "/sol2lean"]) {
+  for (const path of ["/", "/connect", "/gallery", "/auth", "/enterprise", "/work", "/sol2lean"]) {
     const result = await fetch(base + path, {
       redirect: "manual",
       signal: AbortSignal.timeout(8000),
@@ -76,6 +87,10 @@ try {
   assert.equal(ai.status, 503, "Unconfigured AI endpoint should be unavailable");
   assert.match(await ai.text(), /local mode/i);
   console.log("OK unconfigured AI endpoint");
+  execFileSync(process.execPath, ["tools/check-api.mjs", base], {
+    stdio: "inherit",
+    env: { ...process.env, LAB_API_KEY: apiKey },
+  });
 } finally {
   if (child.exitCode === null) {
     const closed = once(child, "exit");
