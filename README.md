@@ -8,6 +8,14 @@ Give one task to three different interfaces. Try each one on the same data, time
 
 *The hosted lab with generation enabled. A fresh checkout opens in guest mode and offers **Run locally**.*
 
+## Connect your tools
+
+[Open Connect](https://lamoo.app/connect) · [Credentials, scopes and API reference](docs/connections.md) · [JavaScript SDK](public/sdk/lamoo.mjs)
+
+Start with **Import** for a Google Sheet or Excel workbook. Run three local variants or request a blind comparison from Claude, OpenAI and Gemini. **Inspect** checks a disposable copy at phone and desktop widths, locally or on Browserbase. PostHog measures where people leave a workflow. After a winner is selected, send its summary to Slack, n8n or a decisions sheet with explicit confirmation.
+
+The **Replay** view reads Helius history and links to GitHub Actions for historical execution and native Lean checks. Public API routes work without a key. Private providers need credentials and a successful live request to establish access. The [connection guide](docs/connections.md) covers permissions, data sent, evidence limits and how to reproduce the checks.
+
 ## What belongs in the lab?
 
 A spreadsheet with twenty columns might be useful to an analyst. A dispatcher working through the same records may finish faster with a status board. The lab lets both people try their preferred layout on the same rows and record what happens.
