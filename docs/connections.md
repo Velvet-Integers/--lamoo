@@ -8,6 +8,8 @@ The desk operates on your active lab project. Import previews a sheet before sav
 
 Put values in Lovable Cloud **Secrets** or the Node server environment. Do not use a `VITE_` prefix for secrets. After changing settings, refresh the server and use **Refresh** on Connect. A configured indicator only means the required settings are present. Complete a real operation to check access.
 
+The server also accepts the existing Lovable secret names `Claude`, `BrowserBase`, `Helius` and `Nango` as aliases for their corresponding API keys. Use this exact capitalisation. A nonempty canonical key takes precedence. To revoke a credential, remove both versions. GitHub Actions uses its separate repository secrets.
+
 | Feature | Settings | How to check |
 | --- | --- | --- |
 | Operator | `LAB_OPERATOR_EMAIL` | Sign in with that verified address. The banner should show an operator session. The server checks the access token with the project's Supabase Auth service. |
@@ -17,7 +19,7 @@ Put values in Lovable Cloud **Secrets** or the Node server environment. Do not u
 | Nango | `NANGO_SECRET_KEY` | Allow environment access to create Connect sessions, list connections and proxy requests. Use a dedicated environment. Authorise from Import and refresh the account list. |
 | Private Sheets | Nango integration ID `google-sheets`, override with `NANGO_SHEETS_ID` | Set the proxy origin to `https://sheets.googleapis.com`. Grant `https://www.googleapis.com/auth/spreadsheets.readonly` for imports, or `https://www.googleapis.com/auth/spreadsheets` for the optional decision append. Reauthorise after a scope change. |
 | Excel | Nango integration ID `microsoft-excel`, override with `NANGO_EXCEL_ID` | Use a delegated Microsoft Graph OAuth integration against `https://graph.microsoft.com`. Configure delegated `Files.ReadWrite` for the workbook API and `offline_access` for refresh. Supply the workbook item ID and optional SharePoint drive ID. Use a supported work or school account. The lab requests a range read only. |
-| Browserbase | `BROWSERBASE_API_KEY`, `BROWSERBASE_PROJECT_ID` | Inspect locally first. With permission to send designs and bound rows, launch a provider session. Compare results at 375 and 1280 px. |
+| Browserbase | `BROWSERBASE_API_KEY`, optional `BROWSERBASE_PROJECT_ID` override | The API can infer the project from the key. Inspect locally first. With permission to send designs and bound rows, launch a provider session. Compare results at 375 and 1280 px. |
 | Helius | `HELIUS_API_KEY` | Use a project with `getTransactionsForAddress` access on mainnet. Select a finalised signature to request replay. |
 | GitHub dispatch | `GITHUB_ACTIONS_TOKEN` | Optional fine-grained token restricted to this repository, with Actions write access. Open the workflow link and check the resulting job and its artifact. Manual dispatch also works from GitHub. |
 | PostHog | `POSTHOG_PERSONAL_API_KEY`, `POSTHOG_PROJECT_ID`, `POSTHOG_REGION` | Use a project-scoped query key with query read access and region `us` or `eu`. Supply the exact start and finish event names. |

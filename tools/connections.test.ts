@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
-import { it, expect, describe } from "vitest";
+import { it, expect, describe, vi } from "vitest";
 import { handle } from "@/lib/lab/connect/router.server";
 import { generate } from "@/lib/lab/connect/api.server";
 import { probeCDP } from "@/lib/lab/connect/browser.server";
 import { fromRows, range } from "@/lib/lab/connect/sheets.server";
 import { parseDelimited } from "@/lib/lab/csv";
-import { digest } from "@/lib/lab/connect/guard.server";
+import { digest, env, availability } from "@/lib/lab/connect/guard.server";
 import { tally } from "@/lib/lab/types";
 const csv = readFileSync("docs/gallery-inventory.csv", "utf8");
 const capture = JSON.parse(readFileSync("public/experiments/latest.json", "utf8"));
@@ -21,6 +21,38 @@ function request(action: string, data?: unknown, headers: Record<string, string>
     action,
   );
 }
+describe("Provider configuration", () => {
+  it.each([
+    ["ANTHROPIC_API_KEY", "Claude", "claude"],
+    ["BROWSERBASE_API_KEY", "BrowserBase", "browserbase"],
+    ["NANGO_SECRET_KEY", "Nango", "nango"],
+    ["HELIUS_API_KEY", "Helius", "helius"],
+  ] as const)(
+    "resolves %s with canonical precedence and never returns the value",
+    async (key, alias, service) => {
+      const original = crypto.randomUUID();
+      const replacement = crypto.randomUUID();
+      try {
+        vi.stubEnv(key, undefined);
+        vi.stubEnv(alias, undefined);
+        vi.stubEnv("BROWSERBASE_PROJECT_ID", undefined);
+        expect(availability()[service]).toBe(false);
+        vi.stubEnv(alias, original);
+        expect(availability()[service]).toBe(true);
+        expect(env(key)).toBe(original);
+        vi.stubEnv(key, replacement);
+        expect(env(key)).toBe(replacement);
+        const value = await (await request("status")).text();
+        expect(value).not.toContain(original);
+        expect(value).not.toContain(replacement);
+        expect(JSON.parse(value).operator).toBe(false);
+      } finally {
+        vi.unstubAllEnvs();
+      }
+    },
+  );
+});
+
 describe("Lab API", () => {
   it("generates real gallery views and releases only explicitly requested rows", async () => {
     const response = await request("generate", { task, csv });
