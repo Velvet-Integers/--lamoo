@@ -1,5 +1,18 @@
 import { z } from "zod";
-export const env = (key: string) => process.env[key]?.trim() || "";
+// Lovable project secret names are case-sensitive. Existing deployments may use
+// the provider's display name. Explicit environment names always win.
+const aliases = new Map([
+  ["ANTHROPIC_API_KEY", "Claude"],
+  ["BROWSERBASE_API_KEY", "BrowserBase"],
+  ["HELIUS_API_KEY", "Helius"],
+  ["NANGO_SECRET_KEY", "Nango"],
+]);
+export function env(key: string) {
+  const value = process.env[key]?.trim();
+  if (value) return value;
+  const alias = aliases.get(key);
+  return (alias && process.env[alias]?.trim()) || "";
+}
 export class Failure extends Error {
   constructor(
     message: string,
@@ -139,7 +152,7 @@ export function availability() {
     claude: yes("ANTHROPIC_API_KEY"),
     gemini: yes("GEMINI_API_KEY") || yes("LOVABLE_API_KEY"),
     nango: yes("NANGO_SECRET_KEY"),
-    browserbase: yes("BROWSERBASE_API_KEY", "BROWSERBASE_PROJECT_ID"),
+    browserbase: yes("BROWSERBASE_API_KEY"),
     helius: yes("HELIUS_API_KEY"),
     posthog: yes("POSTHOG_PERSONAL_API_KEY", "POSTHOG_PROJECT_ID", "POSTHOG_REGION"),
     slack: yes("SLACK_BOT_TOKEN", "SLACK_CHANNEL_ID", "SLACK_SIGNING_SECRET"),
