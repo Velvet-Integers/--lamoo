@@ -2,7 +2,7 @@
 
 Give one task to three different interfaces. Try each one on the same data, time the work, and keep the version that helps.
 
-[Run locally](#run-locally) · [Solana ports](#solana-ports) · [Try the gallery dataset](#the-five-photo-test) · [Team trials](#team-trials) · [Release a tool](#release-a-tool) · [Architecture](#architecture) · [Verification](#verification)
+[Run locally](#run-locally) · [Execution lab](#execution-lab) · [Solana ports](#solana-ports) · [Try the gallery dataset](#the-five-photo-test) · [Team trials](#team-trials) · [Release a tool](#release-a-tool) · [Architecture](#architecture) · [Verification](#verification)
 
 ![The Question Mark Lab home screen with a problem prompt, terminal and a stack of felt cow photographs](docs/images/lab.png)
 
@@ -108,6 +108,18 @@ The terminal accepts lab commands. It has no access to a system shell. Use **Tab
 | `enterprise`, `work` or `home` | Switch workspaces |
 | `history clear` | Clear saved command history |
 | `clear` | Clear the terminal display |
+
+## Execution lab
+
+Open [Execution lab](https://lamoo.app/sol2lean#execution-lab) to inspect five Solean comparisons, step through account differences and review a signed Solana transaction replay. The publication contains real executions with three agreements and two differing cases. **Paperproof** checks all seven evidence files locally. [Browser Lean](https://lamoo.app/lean-check/index.html) checks a single Init theorem in an isolated worker. It loads about 47 MB on first use.
+
+Use [GitHub Actions](https://github.com/Velvet-Integers/--lamoo/actions/workflows/experiments.yml) to request another public signature or run the tools on Linux. See [setup, evidence scope and source revisions](tools/experiments/README.md).
+
+## Tune and test a winner
+
+After running a task, open **Tune & test side by side** above the three interfaces. Edit titles, field order, labels or grouping. The studio shows a live preview and the change count for each version. Export a VariantKit decision, then choose a winner to create a new revision. Release just that tool for offline use.
+
+For observed tasks, ask the participant to opt in before starting. Export results before leaving the revision. [Remote studies through Cue](tools/experiments/README.md#cue) use a separate server and import aggregate reports.
 
 ## Solana ports
 
