@@ -18,7 +18,9 @@ import {
 } from "./types";
 import type { GenerateEvent, GenerateInput } from "./generate.server";
 
+import { requestBlind } from "./connect/client";
 export type RunRequest = {
+  blind?: boolean;
   kind: "generate" | "retry" | "follow-up" | "local" | "combine" | "challenge" | "repair";
   instruction?: string;
   focus?: number;
@@ -218,11 +220,13 @@ export async function startRun(id: string, request: RunRequest): Promise<boolean
     return false;
   }
   if (first.release) return false;
-  if (request.kind !== "local" && budgetOf(first).left <= 0) {
+  if (request.kind !== "local" && budgetOf(first).left < (request.blind ? 3 : 1)) {
     failures = {
       ...failures,
       [id]: {
-        message: CAP_REACHED,
+        message: request.blind
+          ? "A blind trial needs three requests under this agent’s cap."
+          : CAP_REACHED,
         at: new Date().toISOString(),
         request,
         canLocal: true,
@@ -263,7 +267,7 @@ export async function startRun(id: string, request: RunRequest): Promise<boolean
   };
   try {
     let p = first;
-    if (p.pendingUrl && !p.source) {
+    if (!request.blind && p.pendingUrl && !p.source) {
       status("capture");
       const c0 = performance.now();
       const result = await capturePage({ data: { url: p.pendingUrl }, signal: ctrl.signal });
@@ -288,6 +292,7 @@ export async function startRun(id: string, request: RunRequest): Promise<boolean
     let specs: Spec[];
     let engine: Revision["engine"] = "ai";
     let model: string | undefined;
+    let providers: string[] | undefined;
     let genMs: number;
     let parents: Parent[] | undefined;
     let unmet: string[] | undefined;
@@ -356,12 +361,19 @@ export async function startRun(id: string, request: RunRequest): Promise<boolean
         ...(p.dataset ? { dataset: datasetPayload(p.dataset) } : {}),
         ...(p.source ? { source: sourcePayload(p.source) } : {}),
       };
-      const out = await requestSpecs(
-        input,
-        ctrl.signal,
-        (chars) => status("generate", chars),
-        () => spend(id, request.kind),
-      );
+      const out = request.blind
+        ? await requestBlind(p.task, p.dataset, ctrl.signal, () => {
+            for (let i = 0; i < 3; i++) spend(id, "blind");
+          }).then((result) => {
+            providers = result.providers;
+            return result;
+          })
+        : await requestSpecs(
+            input,
+            ctrl.signal,
+            (chars) => status("generate", chars),
+            () => spend(id, request.kind),
+          );
       if (request.kind === "combine")
         unmet = out.unmet?.trim()
           ? [`Reported by the AI service: ${out.unmet.trim()}`.slice(0, 600)]
@@ -395,6 +407,7 @@ export async function startRun(id: string, request: RunRequest): Promise<boolean
       specs: bound,
       notes,
       ...(model ? { model } : {}),
+      ...(providers ? { providers } : {}),
       ...(request.instruction ? { instruction: request.instruction } : {}),
       ...(parents ? { parents } : {}),
       ...(request.combine && request.kind === "combine"

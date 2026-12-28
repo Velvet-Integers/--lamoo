@@ -699,6 +699,23 @@ export function Workbench({ project: p }: { project: Project }) {
                   </p>
                 )
               )}
+              {rev.providers && (
+                <div
+                  className="mb-4 border border-ink bg-background p-3 font-mono text-xs"
+                  aria-live="polite"
+                >
+                  {p.winner?.revisionId === rev.id
+                    ? rev.providers.map((v, i) => (
+                        <p
+                          key={i}
+                          className={p.winner?.variant === i ? "font-bold text-signal" : ""}
+                        >
+                          {["A", "B", "C"][i]} · {v} {p.winner?.variant === i ? " · WINNER" : ""}
+                        </p>
+                      ))
+                    : "BLIND TRIAL · Pick a winner to reveal the three models."}
+                </div>
+              )}
               {!p.release && rev.specs.length > 1 && (
                 <VariantStudio
                   key={p.id + ":" + rev.id}

@@ -186,6 +186,7 @@ export type Revision = {
   instruction?: string;
   engine: "ai" | "local";
   model?: string;
+  providers?: string[];
   ms: number;
   specs: Spec[];
   notes: string[];
@@ -418,6 +419,7 @@ const RevisionSchema = z.object({
   instruction: z.string().max(LIMITS.instruction).optional(),
   engine: z.enum(["ai", "local"]),
   model: z.string().max(120).optional(),
+  providers: z.array(z.string().max(160)).length(3).optional(),
   ms: z.number(),
   specs: z.array(SpecSchema).min(1).max(3),
   notes: z.array(z.string().max(600)).max(60),
@@ -514,7 +516,7 @@ export const ProjectSchema = z.object({
     .optional(),
 });
 
-const TrialSchema = z.object({
+export const TrialSchema = z.object({
   id: z.string().max(80),
   at: when,
   variant: z.string().max(40),

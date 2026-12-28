@@ -13,7 +13,7 @@ const obj = (properties: Record<string, unknown>) => ({
   additionalProperties: false,
 });
 
-const specJson = obj({
+export const specJson = obj({
   title: str,
   approach: str,
   pattern: { type: "string", enum: [...PATTERNS] },
@@ -49,7 +49,7 @@ const specJson = obj({
 const answerJson = obj({ a: specJson, b: specJson, c: specJson });
 const mergeJson = obj({ a: specJson, b: specJson, c: specJson, unmet: str });
 
-const INSTRUCTIONS = `You design small working interfaces for ???, a software lab. A person describes a task that a clumsy website or workflow makes hard. You return exactly three interface specs (a, b, c) that a renderer turns into usable mini apps. The three must be materially different ways to do the same task: use three different "pattern" values and three different ideas about how the person works, not three skins of one idea.
+export const INSTRUCTIONS = `You design small working interfaces for ???, a software lab. A person describes a task that a clumsy website or workflow makes hard. You return exactly three interface specs (a, b, c) that a renderer turns into usable mini apps. The three must be materially different ways to do the same task: use three different "pattern" values and three different ideas about how the person works, not three skins of one idea.
 
 Patterns:
 - table: sortable, searchable, editable grid with column sums. Needs fields.
