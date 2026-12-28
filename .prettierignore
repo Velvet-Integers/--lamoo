@@ -27,3 +27,8 @@ public/sol2lean/survey-desk.json
 
 .native/
 public/sol2lean/native.json
+
+public/proof-assets/
+public/lean-check/
+public/licences/
+public/experiments/

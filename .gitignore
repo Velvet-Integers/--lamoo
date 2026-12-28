@@ -67,3 +67,10 @@ public/sol2lean/runtime/
 
 # Local Lean, Lake and replay artifacts
 /.native/
+/public/proof-assets/
+
+# Local research sessions
+/cue-report*.json
+/study*.json
+/observations*.json
+/decision-*.json
