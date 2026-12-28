@@ -1,0 +1,61 @@
+name: Runtime comparisons and historical transactions
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/experiments.yml"
+      - "tools/experiments/*.py"
+      - "public/experiments/**"
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+    inputs:
+      signature:
+        type: string
+        description: Optional public mainnet transaction signature
+        required: false
+
+permissions:
+  contents: read
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: rustup default stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            .native/experiments
+          key: linux-runtime-v1-${{ hashFiles('tools/experiments/setup.py') }}
+      - name: Check pinned sources and build command line tools
+        run: python3 tools/experiments/collect.py setup
+      - name: Repeat the five comparisons and recorded execution
+        run: |
+          python3 tools/experiments/collect.py run --out .native/artifacts/recorded/experiments.json
+          python3 tools/experiments/check.py .native/artifacts/recorded/experiments.json
+      - name: Fetch historical state and replay on Agave
+        env:
+          SIGNATURE: ${{ inputs.signature }}
+        run: |
+          tx="${SIGNATURE:-3HgM2g6aYYV9yTSjd59qoNnK9bpq5x3DkGugzYeL5P5Rttu8mcpSGgJzwm4oiMhDA14N1bDcaTPQwMgZJ98Lp2RB}"
+          python3 tools/experiments/collect.py run --signature "$tx" --out .native/artifacts/historical/experiments.json 2>provider.log || {
+            cat provider.log
+            if [ -z "$SIGNATURE" ] && grep -Eq '^Stopped: Historical replay unavailable \(SOURCE_(RATE_LIMIT|TIMEOUT|UNAVAILABLE|TRANSPORT)\)' provider.log; then
+              echo "::warning::History provider unavailable. Only recorded execution was verified."
+              cp provider.log .native/artifacts/provider.log
+            else
+              exit 1
+            fi
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verified-observations-${{ github.run_id }}
+          path: .native/artifacts/
+          if-no-files-found: error
