@@ -1,5 +1,5 @@
 import { z } from "zod";
-// Lovable project secret names are case-sensitive. Existing deployments may use
+// Project secret names are case-sensitive. Existing deployments may use
 // the provider's display name. Explicit environment names always win.
 const aliases = new Map([
   ["ANTHROPIC_API_KEY", "Claude"],

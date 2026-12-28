@@ -302,10 +302,10 @@ Vite exposes `VITE_` values to the browser. Restart development or rebuild after
 | Setting | Where | Purpose |
 | --- | --- | --- |
 | `VITE_LAB_AI` | Build | Set to `true` to expose gateway-backed generation |
-| `LOVABLE_API_KEY` | Server only | Credential for the AI gateway |
+| [AI gateway credential](.env.example) | Server only | Set the server key shown in the environment template |
 | `VITE_SUPABASE_URL` | Build | URL of the Supabase project you control |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Build | Public client key for that project |
-| `VITE_LAB_OAUTH` | Build | Enable the hosted OAuth option only when the corresponding broker is configured |
+| `VITE_LAB_OAUTH` | Build | Enable Google sign-in only after configuring Google OAuth and return URLs |
 
 ### Accounts, sync and sharing
 

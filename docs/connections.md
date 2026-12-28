@@ -6,15 +6,15 @@ The desk operates on your active lab project. Import previews a sheet before sav
 
 ## Access and credentials
 
-Put values in Lovable Cloud **Secrets** or the Node server environment. Do not use a `VITE_` prefix for secrets. After changing settings, refresh the server and use **Refresh** on Connect. A configured indicator only means the required settings are present. Complete a real operation to check access.
+Put values in the project’s **Secrets** panel or the Node server environment. Do not use a `VITE_` prefix for secrets. After changing settings, refresh the server and use **Refresh** on Connect. A configured indicator only means the required settings are present. Complete a real operation to check access.
 
-The server also accepts the existing Lovable secret names `Claude`, `BrowserBase`, `Helius` and `Nango` as aliases for their corresponding API keys. Use this exact capitalisation. A nonempty canonical key takes precedence. To revoke a credential, remove both versions. GitHub Actions uses its separate repository secrets.
+The server also accepts the existing project secret names `Claude`, `BrowserBase`, `Helius` and `Nango` as aliases for their corresponding API keys. Use this exact capitalisation. A nonempty canonical key takes precedence. To revoke a credential, remove both versions. GitHub Actions uses its separate repository secrets.
 
 | Feature | Settings | How to check |
 | --- | --- | --- |
 | Operator | `LAB_OPERATOR_EMAIL` | Sign in with that verified address. The banner should show an operator session. The server checks the access token with the project's Supabase Auth service. |
 | Private SDK calls | `LAB_API_KEY` | Generate a random key of at least 32 characters, for example with `openssl rand -hex 32`. Use it only in a server process. Check that `status().operator` is true. |
-| Blind model trial | `ANTHROPIC_API_KEY` and either the hosted `LOVABLE_API_KEY` gateway or direct `OPENAI_API_KEY` and `GEMINI_API_KEY` | Compare a working project with a brief and at least three requests left. Direct keys take precedence per provider. Optional model overrides are `ANTHROPIC_MODEL`, `OPENAI_MODEL` and `GEMINI_MODEL` without a gateway prefix. |
+| Blind model trial | `ANTHROPIC_API_KEY` and either the configured project gateway or direct `OPENAI_API_KEY` and `GEMINI_API_KEY` | Compare a working project with a brief and at least three requests left. Direct keys take precedence per provider. Optional model overrides are `ANTHROPIC_MODEL`, `OPENAI_MODEL` and `GEMINI_MODEL` without a gateway prefix. |
 | Public Google Sheets | None | Use a published or publicly readable worksheet, including its exact tab name and an A1 rectangle with a header. Review the returned labels. |
 | Nango | `NANGO_SECRET_KEY` | Allow environment access to create Connect sessions, list connections and proxy requests. Use a dedicated environment. Authorise from Import and refresh the account list. |
 | Private Sheets | Nango integration ID `google-sheets`, override with `NANGO_SHEETS_ID` | Set the proxy origin to `https://sheets.googleapis.com`. Grant `https://www.googleapis.com/auth/spreadsheets.readonly` for imports, or `https://www.googleapis.com/auth/spreadsheets` for the optional decision append. Reauthorise after a scope change. |
