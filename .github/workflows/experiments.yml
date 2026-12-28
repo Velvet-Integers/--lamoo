@@ -53,6 +53,17 @@ jobs:
               exit 1
             fi
           }
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Load the actual workflow bundles through the website decoder
+        run: |
+          npm ci
+          for file in .native/artifacts/*/experiments.json; do
+            echo "Validating $file"
+            EXPERIMENT_BUNDLE="$file" npm test -- src/test/experiments.test.ts
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
