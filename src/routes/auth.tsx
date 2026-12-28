@@ -1,9 +1,9 @@
+import { authMessage } from "@/lib/lab/auth-errors";
 import { cloudEnabled, hostedOAuth } from "@/lib/lab/features";
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { Label, Mark } from "@/components/lab/Wordmark";
-import { lovable } from "@/integrations/lovable/index";
+import { lovable as accountProvider } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/lib/lab/cloud";
 
@@ -71,26 +71,40 @@ function Auth() {
     setError("");
     setNotice("");
     setBusy(true);
-    const res =
-      mode === "in"
-        ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({
-            email,
-            password,
-            options: { emailRedirectTo: window.location.origin },
-          });
-    setBusy(false);
-    if (res.error) return setError(res.error.message);
-    if (mode === "up" && !res.data.session)
-      setNotice("Check your inbox and confirm your address, then sign in here.");
+    const action = mode === "in" ? "sign-in" : "sign-up";
+    try {
+      const res =
+        mode === "in"
+          ? await supabase.auth.signInWithPassword({ email, password })
+          : await supabase.auth.signUp({
+              email,
+              password,
+              options: { emailRedirectTo: window.location.origin },
+            });
+      if (res.error) return setError(authMessage(res.error, action));
+      if (mode === "up" && !res.data.session)
+        setNotice("Check your inbox and confirm your address, then sign in here.");
+    } catch {
+      setError(authMessage(null, action));
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const oauth = async (provider: "google" | "lovable") => {
+  const googleSignIn = async () => {
     setError("");
-    const result = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: window.location.origin,
-    });
-    if (result.error) setError(result.error.message);
+    setNotice("");
+    setBusy(true);
+    try {
+      const result = await accountProvider.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) setError(authMessage(null, "google"));
+    } catch {
+      setError(authMessage(null, "google"));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -112,7 +126,8 @@ function Auth() {
         <div className="space-y-2" hidden={!hostedOAuth}>
           <button
             type="button"
-            onClick={() => void oauth("google")}
+            disabled={busy}
+            onClick={() => void googleSignIn()}
             className="flex h-11 w-full items-center justify-center border border-[#747775] bg-white pl-3 pr-3 text-sm font-medium text-[#1F1F1F]"
           >
             <svg
@@ -139,14 +154,6 @@ function Auth() {
               />
             </svg>
             Continue with Google
-          </button>
-          <button
-            type="button"
-            onClick={() => void oauth("lovable")}
-            className="flex h-11 w-full items-center justify-center gap-[10px] border border-ink bg-transparent text-sm font-medium text-ink hover:bg-paper-deep"
-          >
-            <LovableMark className="size-[18px]" />
-            Continue with Lovable
           </button>
         </div>
         <div hidden={!hostedOAuth} className="my-6 flex items-center gap-3">
@@ -194,6 +201,7 @@ function Auth() {
         )}
         <button
           type="button"
+          disabled={busy}
           className="label-mono mt-5 underline underline-offset-4"
           onClick={() => {
             setMode(mode === "in" ? "up" : "in");
