@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Failure, secret, remote, external, jsonHeaders } from "./guard.server";
+import { Failure, env, secret, remote, external, jsonHeaders } from "./guard.server";
 import { inspectAll, inspectFrame } from "./probe";
 import { SpecSchema, type Spec } from "../types";
 const report = z.object({
@@ -99,12 +99,20 @@ export async function browser(raw: unknown) {
     .object({ specs: z.array(SpecSchema).min(1).max(3), confirm: z.literal(true) })
     .parse(raw);
   const url = "https://api.browserbase.com/v1/sessions";
-  const projectId = secret("BROWSERBASE_PROJECT_ID");
+  const projectId = env("BROWSERBASE_PROJECT_ID") || undefined;
   const headers = { ...jsonHeaders, "X-BB-API-Key": secret("BROWSERBASE_API_KEY") };
-  const { id, connectUrl } = await remote(
+  const {
+    id,
+    connectUrl,
+    projectId: sessionProject,
+  } = await remote(
     "Browserbase",
     url,
-    z.object({ id: z.string().uuid(), connectUrl: z.string().url() }),
+    z.object({
+      id: z.string().uuid(),
+      connectUrl: z.string().url(),
+      projectId: z.string().optional(),
+    }),
     {
       method: "POST",
       headers,
@@ -124,7 +132,11 @@ export async function browser(raw: unknown) {
     await external(
       "Browserbase",
       url + "/" + id,
-      { method: "POST", headers, body: JSON.stringify({ projectId, status: "REQUEST_RELEASE" }) },
+      {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ projectId: sessionProject || projectId, status: "REQUEST_RELEASE" }),
+      },
       5000,
     ).catch(() => undefined);
   }
