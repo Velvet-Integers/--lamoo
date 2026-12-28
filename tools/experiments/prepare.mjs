@@ -5,24 +5,26 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import { gzipSync } from "node:zlib";
-const base = "https://lean.cau.li/lean-wasm/";
+const release =
+  "https://github.com/cauli/lean4-wasm-in-browser/releases/download/runtime-62b6a22-editor1/lean-runtime-fixture.tar.gz";
+const pinned = "a66af27e859464db9849df10ea3bd7aa3b5ee824fbcc7c330fb8cf5931cc5527";
 const paper = "https://david-engelmann.github.io/paperproof/playground/";
-const rev = "?v=62b6a2291302d4bbeace37642a066b7510d0145c-editor1";
+
 const root = join(process.cwd(), "public", "proof-assets");
 const list = [
   [
     "lean.js",
-    base + "lean.js" + rev,
+    "runtime/lean.js",
     "30ae0b6a2febc60c7c3e0aaa742a6ddd1b2a094ea5aa97c5bff09f00070edab3",
   ],
   [
     "lean.wasm",
-    base + "lean.wasm" + rev,
+    "runtime/lean.wasm",
     "48bc0308549841323723743f412d8f5006834758830a4205470e0165734235b5",
   ],
   [
     "init.snap",
-    base + "snapshots/init.snap" + rev,
+    "runtime/snapshots/init.snap",
     "4477f14b798098e4391fb8f52314b39a74e14aab7f8b2415ee17c5e8af619310",
   ],
   [
@@ -38,6 +40,42 @@ const list = [
 ];
 const digest = (b) => createHash("sha256").update(b).digest("hex");
 const temp = mkdtempSync(join(tmpdir(), "lab-build-"));
+async function download(url, file) {
+  try {
+    execFileSync(
+      "curl",
+      ["-fsSL", "--retry", "3", "--proto", "=https", "--max-time", "300", url, "-o", file],
+      { stdio: "inherit" },
+    );
+  } catch {
+    const r = await fetch(url, { signal: AbortSignal.timeout(300000) });
+    if (!r.ok) throw Error("Could not fetch pinned runtime: " + r.status);
+    writeFileSync(file, Buffer.from(await r.arrayBuffer()));
+  }
+}
+let prepared = false;
+async function prepareLean() {
+  if (prepared) return;
+  const local =
+    process.env.PROOF_ASSET_DIR && join(process.env.PROOF_ASSET_DIR, "lean-runtime-fixture.tar.gz");
+  const archive = local && existsSync(local) ? local : join(temp, "lean-runtime-fixture.tar.gz");
+  if (!existsSync(archive)) await download(release, archive);
+  if (digest(readFileSync(archive)) !== pinned) throw Error("Unexpected Lean archive");
+  execFileSync(
+    "tar",
+    [
+      "-xzf",
+      archive,
+      "-C",
+      temp,
+      "runtime/lean.js",
+      "runtime/lean.wasm",
+      "runtime/snapshots/init.snap",
+    ],
+    { stdio: "inherit" },
+  );
+  prepared = true;
+}
 mkdirSync(root, { recursive: true });
 try {
   for (const [name, url, hash] of list) {
@@ -45,23 +83,23 @@ try {
     if (
       existsSync(manifest) &&
       JSON.parse(readFileSync(manifest, "utf8")).every(
-        (x) => existsSync(join(root, x)) && digest(readFileSync(join(root, x))) === x.slice(0, 64),
+        (x) =>
+          /^[a-f0-9]{64}\.part$/.test(x) &&
+          existsSync(join(root, x)) &&
+          digest(readFileSync(join(root, x))) === x.slice(0, 64),
       )
     )
       continue;
-    const file = join(process.env.PROOF_ASSET_DIR || temp, name);
-    if (!existsSync(file)) {
-      try {
-        execFileSync(
-          "curl",
-          ["-fsSL", "--retry", "3", "--proto", "=https", "--max-time", "200", url, "-o", file],
-          { stdio: "inherit" },
-        );
-      } catch {
-        const r = await fetch(url);
-        if (!r.ok) throw Error("Asset unavailable: " + name);
-        writeFileSync(file, Buffer.from(await r.arrayBuffer()));
-      }
+    const local = process.env.PROOF_ASSET_DIR && join(process.env.PROOF_ASSET_DIR, name);
+    let file;
+    if (local && existsSync(local)) {
+      file = local;
+    } else if (url.startsWith("runtime/")) {
+      await prepareLean();
+      file = join(temp, url);
+    } else {
+      file = join(temp, name);
+      await download(url, file);
     }
     const data = readFileSync(file);
     if (digest(data) !== hash) throw Error("Unrecognised runtime digest: " + name);
