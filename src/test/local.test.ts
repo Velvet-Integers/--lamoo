@@ -13,16 +13,11 @@ afterEach(() => {
 });
 
 it("opens in guest mode when optional integrations are unset", async () => {
-  for (const key of [
-    "VITE_LAB_AI",
-    "VITE_LAB_OAUTH",
-    "VITE_SUPABASE_URL",
-    "VITE_SUPABASE_PUBLISHABLE_KEY",
-  ]) {
+  for (const key of ["VITE_LAB_AI", "VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY"]) {
     vi.stubEnv(key, "");
   }
   const mode = await import("@/lib/lab/features");
-  expect([mode.firstRun, mode.cloudEnabled, mode.hostedOAuth]).toEqual(["local", false, false]);
+  expect([mode.firstRun, mode.cloudEnabled]).toEqual(["local", false]);
 });
 
 it("runs the README exercise against the five actual gallery files without an AI call", async () => {
