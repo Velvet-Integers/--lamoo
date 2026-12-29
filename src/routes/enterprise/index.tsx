@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { ReportVerifier } from "@/components/lab/SignedReport";
+import { IncomingInvites } from "@/components/lab/TeamWallets";
 import { Arrow, Label, Mark } from "@/components/lab/Wordmark";
 import { fetchJoined, useUser } from "@/lib/lab/cloud";
 import { pickFile, readImport, saveImported } from "@/lib/lab/files";
@@ -172,13 +174,15 @@ function Enterprise() {
               </p>
             )}
             <p className="font-mono text-[11px] text-muted-foreground">
-              Experiments start in this browser only. Team access is opt in: sign in and create an
-              invite link inside the experiment, and revoke it whenever you like.
+              Experiments start in this browser only. Team access is opt in: sign in with a wallet,
+              then invite a wallet address or create an invite link inside the experiment, and
+              revoke either whenever you like.
             </p>
           </div>
         </form>
 
         <div>
+          <IncomingInvites />
           <Label>Your experiments</Label>
           {!hydrated ? null : experiments.length === 0 ? (
             <p className="mt-3 border border-dashed border-ink p-6 text-muted-foreground">
@@ -223,7 +227,7 @@ function Enterprise() {
                       {e.name}
                     </Link>
                     <span className="mt-1 block font-mono text-xs text-muted-foreground">
-                      member · {fmtDate(e.updatedAt)}
+                      {e.role} · {fmtDate(e.updatedAt)}
                     </span>
                   </li>
                 ))}
@@ -232,6 +236,18 @@ function Enterprise() {
           )}
         </div>
       </div>
+
+      <section
+        aria-label="Verify a signed report"
+        className="mt-14 max-w-xl border border-ink bg-card"
+      >
+        <header className="border-b border-ink px-4 py-2.5">
+          <Label>Signed reports</Label>
+        </header>
+        <div className="p-4 text-sm">
+          <ReportVerifier />
+        </div>
+      </section>
     </main>
   );
 }

@@ -50,7 +50,8 @@ function ExperimentPage() {
       <ExperimentView
         key={id}
         experiment={remote.data.experiment}
-        mode={remote.data.ownerId === user?.id ? "owner-remote" : "member"}
+        mode={remote.data.role === "owner" ? "owner-remote" : "member"}
+        observer={remote.data.role === "observer"}
       />
     );
   return (
@@ -60,12 +61,12 @@ function ExperimentPage() {
         This experiment is not in this browser
         {user
           ? " and your account has no access to it. The invite may have been revoked."
-          : ". If a teammate invited you, sign in with the account you joined with."}
+          : ". If a teammate invited you, sign in with the wallet you joined with."}
       </p>
       <div className="mt-6 flex gap-2">
         {!user && (
           <Link to="/auth" className="btn-ink">
-            Sign in
+            Connect wallet
           </Link>
         )}
         <Link to="/enterprise" className="btn-line">

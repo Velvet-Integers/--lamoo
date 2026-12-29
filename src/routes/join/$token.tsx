@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Label, Mark } from "@/components/lab/Wordmark";
+import { shortAddress } from "@/lib/lab/account/siws";
 import { joinExperiment, useUser } from "@/lib/lab/cloud";
 
 export const Route = createFileRoute("/join/$token")({
@@ -34,7 +35,7 @@ function Join() {
     setBusy(true);
     setError("");
     try {
-      const id = await joinExperiment(token, name.trim() || (user?.email ?? "Teammate"));
+      const id = await joinExperiment(token, name.trim());
       void navigate({ to: "/enterprise/$id", params: { id } });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Joining failed.");
@@ -59,7 +60,7 @@ function Join() {
           className="btn-ink mt-8"
           onClick={() => window.sessionStorage.setItem("qqq.return", `/join/${token}`)}
         >
-          Sign in to join
+          Connect wallet to join
         </Link>
       ) : (
         <form onSubmit={(e) => void join(e)} className="mt-8 max-w-md space-y-3">
@@ -70,7 +71,7 @@ function Join() {
               value={name}
               maxLength={80}
               onChange={(e) => setName(e.target.value)}
-              placeholder={user.email ?? ""}
+              placeholder={shortAddress(user.address)}
             />
           </label>
           <button className="btn-ink" disabled={busy}>

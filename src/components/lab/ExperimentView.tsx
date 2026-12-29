@@ -32,7 +32,10 @@ import {
   type Trial,
 } from "@/lib/lab/types";
 import { fmtDate, fmtMs } from "@/lib/lab/url";
+import { shortAddress } from "@/lib/lab/account/siws";
 import { SandboxFrame } from "./SandboxFrame";
+import { ReportSigner } from "./SignedReport";
+import { WalletInvites } from "./TeamWallets";
 import { Arrow, Label, Mark } from "./Wordmark";
 
 const VARIANTS = ["Baseline", "A", "B", "C"] as const;
@@ -77,9 +80,11 @@ const secs = (v: number | undefined) => (v == null ? "" : fmtMs(v * 1000));
 export function ExperimentView({
   experiment,
   mode,
+  observer = false,
 }: {
   experiment: Experiment;
   mode: "owner" | "owner-remote" | "member";
+  observer?: boolean;
 }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -120,7 +125,7 @@ export function ExperimentView({
   const members = useQuery({
     queryKey: ["members", e.id],
     queryFn: () => fetchMembers(e.id),
-    enabled: Boolean(user) && mode !== "member",
+    enabled: Boolean(user),
   });
   // Team results stay on while anyone still has access, even after the link is revoked.
   const teamOn =
@@ -149,13 +154,13 @@ export function ExperimentView({
     ...e.trials.map((t) => ({ trial: t, mine: mode === "owner" })),
     ...(entries.data ?? [])
       .filter((x) => x.kind === "trial")
-      .map((x) => ({ trial: x.payload as Trial, entryId: x.id, mine: x.userId === user?.id })),
+      .map((x) => ({ trial: x.payload as Trial, entryId: x.id, mine: x.mine })),
   ];
   const allReviews: { review: Review; entryId?: string; mine: boolean }[] = [
     ...e.reviews.map((r) => ({ review: r, mine: mode === "owner" })),
     ...(entries.data ?? [])
       .filter((x) => x.kind === "review")
-      .map((x) => ({ review: x.payload as Review, entryId: x.id, mine: x.userId === user?.id })),
+      .map((x) => ({ review: x.payload as Review, entryId: x.id, mine: x.mine })),
   ];
   const stats = variants.map((v) =>
     summarize(
@@ -274,7 +279,8 @@ export function ExperimentView({
       at: new Date().toISOString(),
       variant: rVariant,
       decision,
-      reviewer: reviewer.trim().slice(0, 80) || (user?.email ?? "Unnamed reviewer"),
+      reviewer:
+        reviewer.trim().slice(0, 80) || (user ? shortAddress(user.address) : "Unnamed reviewer"),
       note: rNote.trim().slice(0, 600),
     };
     try {
@@ -367,7 +373,9 @@ export function ExperimentView({
         <Label>Experiment</Label>
         <Label className="text-muted-foreground">
           {mode === "member"
-            ? "you are a team member"
+            ? observer
+              ? "you are an observer"
+              : "you are a contributor"
             : e.inviteToken
               ? "team invite active"
               : "private to you"}{" "}
@@ -488,11 +496,11 @@ export function ExperimentView({
                 {!user ? (
                   <>
                     <p>
-                      Only this browser can see this experiment. Sign in to invite teammates with a
-                      link you can revoke.
+                      Only this browser can see this experiment. Connect a wallet to invite
+                      teammates by wallet address or with a link you can revoke.
                     </p>
                     <Link to="/auth" className="btn-line">
-                      Sign in
+                      Connect wallet
                     </Link>
                   </>
                 ) : mode === "owner" ? (
@@ -565,24 +573,59 @@ export function ExperimentView({
                         <ul className="mt-1 divide-y divide-rule font-mono text-xs">
                           {members.data?.map((m) => (
                             <li
-                              key={m.userId}
+                              key={m.id ?? m.name}
                               className="flex items-center justify-between gap-3 py-1.5"
                             >
-                              <span className="min-w-0 break-words">{m.name || "Teammate"}</span>
-                              <button
-                                type="button"
-                                className="label-mono shrink-0 text-signal underline underline-offset-4"
-                                onClick={() => void remove(m.userId, m.name)}
-                              >
-                                Remove
-                              </button>
+                              <span className="min-w-0 break-words">
+                                {m.name || "Teammate"} · {m.role}
+                                {m.address ? ` · ${shortAddress(m.address)}` : ""}
+                              </span>
+                              {m.id && (
+                                <button
+                                  type="button"
+                                  className="label-mono shrink-0 text-signal underline underline-offset-4"
+                                  onClick={() => void remove(m.id!, m.name)}
+                                >
+                                  Remove
+                                </button>
+                              )}
                             </li>
                           ))}
                         </ul>
                       </div>
                     )}
+                    <WalletInvites experimentId={e.id} rows={e.dataset?.rows.length} />
                   </>
                 ) : null}
+              </div>
+            </section>
+          )}
+          {mode === "member" && (
+            <section className="border border-ink bg-card">
+              <header className="border-b border-ink px-4 py-2.5">
+                <Label>Team</Label>
+              </header>
+              <div className="space-y-2 p-4 text-sm">
+                <p>
+                  {observer
+                    ? "You are an observer: you can view everything here but cannot record trials or reviews."
+                    : "You are a contributor: you can view everything here and record your own trials and reviews."}{" "}
+                  The owner can remove access at any time.
+                </p>
+                {members.error && (
+                  <p role="alert" className="font-mono text-xs text-signal">
+                    ! {members.error.message}
+                  </p>
+                )}
+                <ul className="divide-y divide-rule font-mono text-xs">
+                  {members.data?.map((m, i) => (
+                    <li key={i} className="py-1.5 break-words">
+                      {m.name || "Teammate"} · {m.role}
+                      {m.address ? ` · ${shortAddress(m.address)}` : ""}
+                      {m.you ? " · you" : ""}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </section>
           )}
@@ -646,6 +689,15 @@ export function ExperimentView({
                 ))}
             </div>
           </section>
+          <ReportSigner
+            experiment={{ id: e.id, name: e.name, updatedAt: e.updatedAt }}
+            stats={stats}
+            reviews={variants.flatMap((v) => {
+              const r = latestReview(v);
+              return r ? [{ variant: v, decision: r.decision, at: r.at }] : [];
+            })}
+            counts={{ trials: allTrials.length, reviews: allReviews.length }}
+          />
         </aside>
 
         <div className="min-w-0 space-y-10">
@@ -911,7 +963,11 @@ export function ExperimentView({
                 onChange={(ev) => setNote(ev.target.value)}
               />
               <div className="flex flex-wrap items-center gap-3">
-                <button className="btn-ink" disabled={Boolean(watch)}>
+                <button
+                  className="btn-ink"
+                  disabled={Boolean(watch) || observer}
+                  title={observer ? "Observers cannot record results" : undefined}
+                >
                   Save trial
                 </button>
                 {error && (
@@ -1142,7 +1198,13 @@ export function ExperimentView({
                   onChange={(ev) => setRNote(ev.target.value)}
                 />
               </div>
-              <button className="btn-ink">Record review</button>
+              <button
+                className="btn-ink"
+                disabled={observer}
+                title={observer ? "Observers cannot record results" : undefined}
+              >
+                Record review
+              </button>
             </form>
             {allReviews.length > 0 && (
               <ul className="mt-3 divide-y divide-rule border border-rule bg-card font-mono text-xs">
