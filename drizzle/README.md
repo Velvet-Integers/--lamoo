@@ -1,14 +1,19 @@
 # Who can read a lab record?
 
-The [initial SQL migration](migrations/0000_lab_storage.sql) defines the PostgreSQL tables, grants, row-level policies and functions. The generated `schema.ts` stub is empty. Review the SQL before generating or applying a schema diff.
+Apply the [base schema](migrations/0000_lab_storage.sql), [wallet tables](migrations/0001_wallet_accounts_and_invites.sql) and [wallet cutover](migrations/0002_wallet_only_storage.sql) in order. The generated schema stub is empty. Review the SQL before generating a diff.
 
-| Record | Read access through table policies | How access changes |
-| --- | --- | --- |
-| `projects` | Owner | The owner can separately share the saved project through `get_shared_project`. Anyone with the current token can retrieve it. |
-| `experiments` | Owner and current members | The owner can change the experiment or remove a member. |
-| `experiment_members` | Owners see their experiment's membership. A member can read their own record. | A signed-in user can accept an active invitation through `join_experiment`. Members can leave. |
-| `experiment_entries` | Participants in that experiment | Participants can submit their own trials and reviews. The author or owner can remove an entry. |
+The wallet server validates the session cookie and checks the active primary wallet for every private operation. Only the server has the service credential. The cutover removes direct table access from browser roles. A valid earlier browser session and a separate signed wallet challenge can move an account to wallet sign-in while preserving its ID.
 
-**Revoking an invitation and removing a participant are separate operations.** The invitation token controls entry to the experiment. A membership row controls continued access. To check both, revoke an invite, try joining from a fresh account, then remove an existing member and check access again.
+| Record | Access through the wallet server |
+| --- | --- |
+| `projects` | Only the owner can sync a project. Anyone with its active share token can retrieve the shared record through `get_shared_project`. |
+| `experiments` | The owner edits the experiment. Members can read it without seeing its team link token. |
+| `experiment_members` | Owners manage membership. Members can leave. Observers can read trials but cannot contribute. |
+| `experiment_entries` | Owners and contributors submit trials and reviews. Entry removal requires the author or owner. |
+| `experiment_invites` | Owners manage invitations. The intended wallet can accept or decline. Revoking an accepted invitation removes access. |
+| `wallet_links` | A stable private ID has one primary wallet and at most one active recovery address. A recovery wallet cannot start a normal session. |
+| `wallet_challenges` and `wallet_sessions` | The server consumes challenges once and stores session token digests. Primary rotation revokes all sessions in the same database transaction. |
 
-[Account setup](../README.md#accounts-sync-and-sharing) · [Sync implementation](../src/lib/lab/cloud.ts)
+Revoking a legacy invitation link closes that link. Remove existing members separately. Removing access cannot recall an earlier download.
+
+[Account setup](../README.md#accounts-sync-and-sharing) · [Authorisation checks](../src/lib/lab/account/workspace.server.ts) · [Database checks](../tools/check-wallet-access.sql)

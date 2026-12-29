@@ -305,16 +305,39 @@ Vite exposes `VITE_` values to the browser. Restart development or rebuild after
 | [AI gateway credential](.env.example) | Server only | Set the server key shown in the environment template |
 | `VITE_SUPABASE_URL` | Build | URL of the Supabase project you control |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Build | Public client key for that project |
-| `VITE_LAB_OAUTH` | Build | Enable Google sign-in only after configuring Google OAuth and return URLs |
+| `SUPABASE_URL` | Server | The same project's backend URL |
+| `SUPABASE_PUBLISHABLE_KEY` | Server | Check an existing browser session during a one-time migration |
+| `LAB_TRUSTED_ORIGINS` | Server | Extra exact HTTPS origins, comma-separated. Include the port if nonstandard. No paths or wildcards. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server | Privileged credential for the wallet session and storage handlers. Keep it in the server environment. |
+| `LAB_OPERATOR_WALLET` | Server | Public address of the primary wallet authorised to use private integrations |
+| `LAB_API_KEY` | Server | Separate optional SDK bearer for automation |
 
 ### Accounts, sync and sharing
 
-1. Use a fresh Supabase project with email authentication. Read the [access map](drizzle/README.md), then review and apply [the migration](drizzle/migrations/0000_lab_storage.sql) once in its SQL editor. It creates four tables, row-level access policies and functions for sharing and joining.
-2. Set the two public Supabase values and configure allowed sign-in return URLs for your origin. The browser uses a publishable key. Keep privileged database keys out of this app's client configuration.
-3. Restart the app. Create a private test project, reload it from another browser signed into the same account and check that an unrelated account cannot see it.
-4. For a sharing test, use a non-sensitive release. Check its link in a signed-out browser, revoke the link and reload it. For team access, test joining and removing a member separately.
+**Try the lab as a guest** to keep your work in this browser. To sync across devices, open [Connect Wallet](https://lamoo.app/auth), choose your wallet and check the domain, action and address before signing the message. Sign-in never requires a transaction, transfer or seed phrase. Make a backup of any local work before changing devices.
+
+- **Existing work** — Before an unused wallet signs in for the first time, open the browser with your active earlier session. Choose **Earlier account found → Move account to** and sign. The account keeps its private ID. A normal first sign-in creates a separate account. Once the earlier session expires, this self-service transfer is unavailable.
+- **Agents** — Each saved agent has a stable ID. My work shows the active wallet. Guest work stays separate until you explicitly import it.
+- **Team trials** — Invite a teammate's public wallet from an experiment. Contributors can record trials and reviews. Observers have read access. Only the invited wallet can accept. Revoking an accepted wallet invitation removes its membership. Revoking an old-style team link only stops future joins.
+- **Reports** — After a trial, choose **Sign and export report**. Anyone can open **Enterprise → Verify a signed report** and check the file locally. Check the signer against a known address. A valid signature authenticates the exported contents. It cannot establish the accuracy of a trial.
+- **Recovery** — While signed in, choose **Add a recovery wallet**. Keep your primary wallet connected and use a second wallet app with an unused address. Both must sign. To restore access, sign out, open **Recover the account**, then sign with the backup and an unused new primary. The same private ID retains its work. Earlier sessions end. Update the server setting separately if changing the operator. Without a registered backup, a lost primary cannot be replaced here.
+
+#### Set up the server
+
+1. Read the [access map](drizzle/README.md). Apply the [database migrations](drizzle/migrations/) in numerical order to a fresh Supabase project. On an existing installation, apply only pending migrations. Schedule `0002` together with the wallet release since it removes the earlier browser API grants. Keep the server migration endpoint available to existing sessions.
+2. Configure both public values for the build, then add the server variables above to the runtime. A guest-only build can leave the settings empty.
+3. Restart the app. Create a private test project, open it from a second browser signed in with the same wallet and confirm a different wallet cannot see it.
+4. Share a non-sensitive release. Check the link while signed out, revoke it and reload. Test a wallet invitation with a teammate and remove that member to check access again.
 
 Guest data and account caches are separate. Signing out clears the active account cache on that browser. Sync compares timestamps for each saved record, so simultaneous edits to the same record can overwrite one another. Export a backup before moving important work. Sharing a **project** exposes more context than sharing a **blank release**. Anyone with the project link can read the shared record. A team invitation requires sign-in.
+
+#### Check wallet access on a disposable installation
+
+Use `npm run dev -- --port 8080` for local development. Only the development server accepts plain HTTP loopback on port 8080. For a production build, use HTTPS. Production accepts `https://lamoo.app` and the additional origins explicitly configured on the server. The wallet signs a one-time message bound to the origin, operation, address and expiry. Sessions expire after seven days. Connect alone does not authenticate a user.
+
+1. Run [check-wallet-access.sql](tools/check-wallet-access.sql) after the migrations against a disposable database with an admin allowed to set the service role. It checks permissions and rolls back a recovery conflict.
+2. Start the compiled app with that disposable database. Put a trusted HTTPS proxy in front of it on loopback. Add that exact origin, for example `https://127.0.0.1:54543`, to `LAB_TRUSTED_ORIGINS`. If needed, set `NODE_EXTRA_CA_CERTS` to the local CA certificate.
+3. Run `node tools/check-wallet.mjs https://127.0.0.1:54543`. The script uses fresh signing keys, creates database records and exercises team roles, private sync, recovery and sign-out. Discard the test database afterwards. Never point this test at a production database.
 
 ### AI and network boundaries
 

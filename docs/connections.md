@@ -12,7 +12,7 @@ The server also accepts the existing project secret names `Claude`, `BrowserBase
 
 | Feature | Settings | How to check |
 | --- | --- | --- |
-| Operator | `LAB_OPERATOR_EMAIL` | Sign in with that verified address. The banner should show an operator session. The server checks the access token with the project's Supabase Auth service. |
+| Operator | `LAB_OPERATOR_WALLET` | Sign in with the configured primary Solana address. Check the operator indicator on Connect. A connected wallet alone does not establish a session. |
 | Private SDK calls | `LAB_API_KEY` | Generate a random key of at least 32 characters, for example with `openssl rand -hex 32`. Use it only in a server process. Check that `status().operator` is true. |
 | Blind model trial | `ANTHROPIC_API_KEY` and either the configured project gateway or direct `OPENAI_API_KEY` and `GEMINI_API_KEY` | Compare a working project with a brief and at least three requests left. Direct keys take precedence per provider. Optional model overrides are `ANTHROPIC_MODEL`, `OPENAI_MODEL` and `GEMINI_MODEL` without a gateway prefix. |
 | Public Google Sheets | None | Use a published or publicly readable worksheet, including its exact tab name and an A1 rectangle with a header. Review the returned labels. |
