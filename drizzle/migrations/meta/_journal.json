@@ -8,6 +8,20 @@
       "when": 1798283137843,
       "tag": "0000_lab_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798539067387,
+      "tag": "0001_wallet_accounts_and_invites",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798540256000,
+      "tag": "0002_wallet_only_storage",
+      "breakpoints": true
     }
   ]
 }

@@ -44,24 +44,78 @@ export type Database = {
           },
         ];
       };
+      experiment_invites: {
+        Row: {
+          accepted_at: string | null;
+          accepted_by: string | null;
+          address: string;
+          created_at: string;
+          declined_at: string | null;
+          experiment_id: string;
+          id: string;
+          invited_by: string;
+          revoked_at: string | null;
+          role: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          address: string;
+          created_at?: string;
+          declined_at?: string | null;
+          experiment_id: string;
+          id?: string;
+          invited_by: string;
+          revoked_at?: string | null;
+          role?: string;
+        };
+        Update: {
+          accepted_at?: string | null;
+          accepted_by?: string | null;
+          address?: string;
+          created_at?: string;
+          declined_at?: string | null;
+          experiment_id?: string;
+          id?: string;
+          invited_by?: string;
+          revoked_at?: string | null;
+          role?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "experiment_invites_experiment_id_fkey";
+            columns: ["experiment_id"];
+            isOneToOne: false;
+            referencedRelation: "experiments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       experiment_members: {
         Row: {
+          address: string | null;
           display_name: string;
           experiment_id: string;
           joined_at: string;
+          role: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
+          address?: string | null;
           display_name?: string;
           experiment_id: string;
           joined_at?: string;
+          role?: string;
           user_id: string;
         };
         Update: {
+          address?: string | null;
           display_name?: string;
           experiment_id?: string;
           joined_at?: string;
+          role?: string;
           user_id?: string;
         };
         Relationships: [
@@ -130,6 +184,108 @@ export type Database = {
         };
         Relationships: [];
       };
+      wallet_challenges: {
+        Row: {
+          address: string;
+          consumed_at: string | null;
+          created_at: string;
+          expires_at: string;
+          intent: string;
+          ip_hash: string;
+          message: string;
+          nonce: string;
+          origin: string;
+          subject: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          address: string;
+          consumed_at?: string | null;
+          created_at?: string;
+          expires_at: string;
+          intent: string;
+          ip_hash?: string;
+          message: string;
+          nonce: string;
+          origin: string;
+          subject?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          address?: string;
+          consumed_at?: string | null;
+          created_at?: string;
+          expires_at?: string;
+          intent?: string;
+          ip_hash?: string;
+          message?: string;
+          nonce?: string;
+          origin?: string;
+          subject?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
+      wallet_links: {
+        Row: {
+          address: string;
+          created_at: string;
+          id: string;
+          kind: string;
+          revoked_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          address: string;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          revoked_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          address?: string;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          revoked_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      wallet_sessions: {
+        Row: {
+          address: string;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          revoked_at: string | null;
+          token_hash: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          address: string;
+          created_at?: string;
+          expires_at: string;
+          id?: string;
+          revoked_at?: string | null;
+          token_hash: string;
+          user_id: string;
+        };
+        Update: {
+          address?: string;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          revoked_at?: string | null;
+          token_hash?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -147,6 +303,10 @@ export type Database = {
       user_experiment_ids: {
         Args: Record<PropertyKey, never>;
         Returns: string[];
+      };
+      wallet_replace_primary: {
+        Args: { _address: string; _user: string };
+        Returns: string;
       };
     };
     Enums: {
