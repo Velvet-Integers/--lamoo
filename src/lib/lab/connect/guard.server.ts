@@ -106,37 +106,19 @@ export async function digest(input: string) {
 export type Actor = { id: string; operator: boolean };
 export async function actor(req: Request): Promise<Actor> {
   const token = req.headers.get("authorization")?.match(/^Bearer (\S{1,8192})$/)?.[1];
-  if (!token) throw new Failure("Sign in or provide an API bearer key.", 401);
-  const api = env("LAB_API_KEY");
-  if (api.length >= 32 && (await digest(api)) === (await digest(token)))
-    return { operator: true, id: "lab-service" };
-  const base = env("SUPABASE_URL") || import.meta.env["VITE_SUPABASE_URL"];
-  const key = env("SUPABASE_PUBLISHABLE_KEY") || import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
-  if (!base || !key || token.split(".").length !== 3)
-    throw new Failure("Invalid or expired session.", 401);
-  let user;
-  try {
-    user = await remote(
-      "Account",
-      base.replace(/\/$/, "") + "/auth/v1/user",
-      z.object({
-        id: z.string().uuid(),
-        email: z.string().optional(),
-        email_confirmed_at: z.string().nullable().optional(),
-      }),
-      { headers: { apikey: key, authorization: "Bearer " + token } },
-    );
-  } catch {
-    throw new Failure("Sign in again to use this connection.", 401);
+  if (token) {
+    const api = env("LAB_API_KEY");
+    if (api.length >= 32 && (await digest(api)) === (await digest(token)))
+      return { operator: true, id: "lab-service" };
+    throw new Failure("Invalid API bearer key.", 401);
   }
-  return {
-    id: user.id,
-    operator: Boolean(
-      user.email_confirmed_at &&
-      user.email &&
-      user.email.toLowerCase() === env("LAB_OPERATOR_EMAIL").toLowerCase(),
-    ),
-  };
+  // Web access: the signed-in wallet session. Operator means its primary wallet is exactly
+  // the one named by LAB_OPERATOR_WALLET on the server.
+  const { sessionActor } = await import("../account/actor.server");
+  const user = await sessionActor(req);
+  if (!user)
+    throw new Failure("Connect your wallet and sign in, or provide an API bearer key.", 401);
+  return user;
 }
 export function operator(who: Actor) {
   if (!who.operator)

@@ -21,6 +21,7 @@ import { Route as JoinTokenRouteImport } from './routes/join/$token'
 import { Route as LabIdRouteImport } from './routes/lab/$id'
 import { Route as SharedTokenRouteImport } from './routes/shared/$token'
 import { Route as V1ActionRouteImport } from './routes/v1/$action'
+import { Route as ApiAccountActionRouteImport } from './routes/api/account/$action'
 import { Route as ApiLabGenerateRouteImport } from './routes/api/lab/generate'
 
 const IndexRoute = IndexRouteImport.update({
@@ -83,6 +84,11 @@ const V1ActionRoute = V1ActionRouteImport.update({
   path: '/v1/$action',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAccountActionRoute = ApiAccountActionRouteImport.update({
+  id: '/api/account/$action',
+  path: '/api/account/$action',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiLabGenerateRoute = ApiLabGenerateRouteImport.update({
   id: '/api/lab/generate',
   path: '/api/lab/generate',
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/shared/$token': typeof SharedTokenRoute
   '/v1/$action': typeof V1ActionRoute
   '/enterprise/': typeof EnterpriseIndexRoute
+  '/api/account/$action': typeof ApiAccountActionRoute
   '/api/lab/generate': typeof ApiLabGenerateRoute
 }
 export interface FileRoutesByTo {
@@ -117,6 +124,7 @@ export interface FileRoutesByTo {
   '/shared/$token': typeof SharedTokenRoute
   '/v1/$action': typeof V1ActionRoute
   '/enterprise': typeof EnterpriseIndexRoute
+  '/api/account/$action': typeof ApiAccountActionRoute
   '/api/lab/generate': typeof ApiLabGenerateRoute
 }
 export interface FileRoutesById {
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/shared/$token': typeof SharedTokenRoute
   '/v1/$action': typeof V1ActionRoute
   '/enterprise/': typeof EnterpriseIndexRoute
+  '/api/account/$action': typeof ApiAccountActionRoute
   '/api/lab/generate': typeof ApiLabGenerateRoute
 }
 export interface FileRouteTypes {
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
     | '/shared/$token'
     | '/v1/$action'
     | '/enterprise/'
+    | '/api/account/$action'
     | '/api/lab/generate'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
     | '/shared/$token'
     | '/v1/$action'
     | '/enterprise'
+    | '/api/account/$action'
     | '/api/lab/generate'
   id:
     | '__root__'
@@ -180,6 +191,7 @@ export interface FileRouteTypes {
     | '/shared/$token'
     | '/v1/$action'
     | '/enterprise/'
+    | '/api/account/$action'
     | '/api/lab/generate'
   fileRoutesById: FileRoutesById
 }
@@ -196,6 +208,7 @@ export interface RootRouteChildren {
   SharedTokenRoute: typeof SharedTokenRoute
   V1ActionRoute: typeof V1ActionRoute
   EnterpriseIndexRoute: typeof EnterpriseIndexRoute
+  ApiAccountActionRoute: typeof ApiAccountActionRoute
   ApiLabGenerateRoute: typeof ApiLabGenerateRoute
 }
 
@@ -285,6 +298,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof V1ActionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/account/$action': {
+      id: '/api/account/$action'
+      path: '/api/account/$action'
+      fullPath: '/api/account/$action'
+      preLoaderRoute: typeof ApiAccountActionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/lab/generate': {
       id: '/api/lab/generate'
       path: '/api/lab/generate'
@@ -308,6 +328,7 @@ const rootRouteChildren: RootRouteChildren = {
   SharedTokenRoute: SharedTokenRoute,
   V1ActionRoute: V1ActionRoute,
   EnterpriseIndexRoute: EnterpriseIndexRoute,
+  ApiAccountActionRoute: ApiAccountActionRoute,
   ApiLabGenerateRoute: ApiLabGenerateRoute,
 }
 export const routeTree = rootRouteImport

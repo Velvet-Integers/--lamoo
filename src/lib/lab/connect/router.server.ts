@@ -11,7 +11,9 @@ export async function handle(req: Request, action: string): Promise<Response> {
     if (req.method === "GET") {
       if (action === "results") return response(await results());
       if (action === "status") {
-        const user = req.headers.has("authorization") ? await actor(req) : null;
+        const user = req.headers.has("authorization")
+          ? await actor(req)
+          : await actor(req).catch(() => null);
         return response({ version: 1, operator: !!user?.operator, configured: availability() });
       }
       return response({ error: "No such read endpoint." }, 404);
