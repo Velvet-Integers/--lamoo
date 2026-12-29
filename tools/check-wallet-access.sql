@@ -24,6 +24,11 @@ BEGIN
        NOT has_function_privilege(r, 'public.get_shared_project(text)', 'EXECUTE') THEN
       RAISE EXCEPTION 'Unexpected invitation or public share access for %', r;
     END IF;
+    FOREACH p IN ARRAY ARRAY['public.user_experiment_ids()', 'public.owned_experiment_ids()'] LOOP
+      IF has_function_privilege(r, p, 'EXECUTE') IS DISTINCT FROM (r = 'authenticated') THEN
+        RAISE EXCEPTION 'Unexpected access to % for %', p, r;
+      END IF;
+    END LOOP;
     IF has_function_privilege(r, 'public.wallet_replace_primary(uuid,text)', 'EXECUTE') THEN
       RAISE EXCEPTION '% can replace a wallet', r;
     END IF;
@@ -65,5 +70,34 @@ BEGIN
     OR NOT EXISTS(SELECT FROM public.wallet_sessions WHERE user_id=peer AND revoked_at IS NULL) THEN
     RAISE EXCEPTION 'Primary rotation failed to preserve ownership or invalidate only its own sessions';
   END IF;
+END $$;
+
+-- Exercise the original row-level helpers from two different accounts.
+-- A prior browser session must never see other users' IDs or read the rows.
+SELECT set_config('test.reader',gen_random_uuid()::text,true),
+       set_config('test.peer',gen_random_uuid()::text,true),
+       set_config('test.owned',gen_random_uuid()::text,true),
+       set_config('test.joined',gen_random_uuid()::text,true);
+INSERT INTO public.experiments(id,owner_id,data) VALUES
+  (current_setting('test.owned')::uuid,current_setting('test.reader')::uuid,'{}'),
+  (current_setting('test.joined')::uuid,current_setting('test.peer')::uuid,'{}'),
+  (gen_random_uuid(),current_setting('test.peer')::uuid,'{}');
+INSERT INTO public.experiment_members(experiment_id,user_id) VALUES
+  (current_setting('test.joined')::uuid,current_setting('test.reader')::uuid),
+  (current_setting('test.owned')::uuid,current_setting('test.peer')::uuid);
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub',current_setting('test.reader'),true),
+       set_config('request.jwt.claims',json_build_object('sub',current_setting('test.reader'))::text,true);
+DO $$
+BEGIN
+  IF ARRAY(SELECT public.owned_experiment_ids()) IS DISTINCT FROM ARRAY[current_setting('test.owned')::uuid]
+     OR ARRAY(SELECT public.user_experiment_ids()) IS DISTINCT FROM ARRAY[current_setting('test.joined')::uuid] THEN
+    RAISE EXCEPTION 'Experiment IDs escaped the authenticated account scope';
+  END IF;
+  BEGIN
+    PERFORM data FROM public.experiments WHERE id=current_setting('test.owned')::uuid;
+    RAISE EXCEPTION 'Legacy client can still read an experiment';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
 END $$;
 ROLLBACK;

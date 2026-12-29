@@ -4,6 +4,8 @@ Apply the [base schema](migrations/0000_lab_storage.sql), [wallet tables](migrat
 
 The wallet server validates the session cookie and checks the active primary wallet for every private operation. Only the server has the service credential. The cutover removes direct table access from browser roles. A valid earlier browser session and a separate signed wallet challenge can move an account to wallet sign-in while preserving its ID.
 
+The original row-level security policies reference `user_experiment_ids()` and `owned_experiment_ids()`. An earlier authenticated session may still list the IDs of experiments it owns or belongs to. It cannot use the old invitation function, fetch private rows or write directly to the tables. Anonymous clients cannot call either ID helper.
+
 | Record | Access through the wallet server |
 | --- | --- |
 | `projects` | Only the owner can sync a project. Anyone with its active share token can retrieve the shared record through `get_shared_project`. |
