@@ -1,10 +1,18 @@
+import { shortAddress } from "@/lib/lab/account/siws";
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Label, Mark, Arrow } from "@/components/lab/Wordmark";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { getSyncError, syncNow, unshareProject, useSync, useUser } from "@/lib/lab/cloud";
+import { stopFollowing } from "@/lib/lab/account/flows";
+import {
+  getSyncError,
+  signOutAccount,
+  syncNow,
+  unshareProject,
+  useSync,
+  useUser,
+} from "@/lib/lab/cloud";
 import { releaseHtml } from "@/lib/lab/evolve";
 import { download, slug } from "@/lib/lab/csv";
 import { startRun, useRun } from "@/lib/lab/engine";
@@ -49,6 +57,7 @@ export const Route = createFileRoute("/work")({
 function AgentRow({ p, from }: { p: Project; from?: string | undefined }) {
   const navigate = useNavigate();
   const { run } = useRun(p.id);
+  const { user } = useUser();
   const [confirm, setConfirm] = useState(false);
   const winnerRev = p.winner ? p.revisions.findIndex((r) => r.id === p.winner?.revisionId) : -1;
   const budget = budgetOf(p);
@@ -157,6 +166,11 @@ function AgentRow({ p, from }: { p: Project; from?: string | undefined }) {
         >
           {p.name || "Untitled agent"}
         </Link>
+        {user && (
+          <p className="mt-2 break-all font-mono text-xs text-muted-foreground">
+            Agent {p.id} · Wallet {shortAddress(user.address)}
+          </p>
+        )}
         {p.task && (
           <p className="mt-2 line-clamp-2 max-w-[70ch] text-[15px] text-ink/80">{p.task}</p>
         )}
@@ -322,8 +336,10 @@ function Work() {
     setUnsynced(false);
     await queryClient.cancelQueries();
     queryClient.clear();
-    const { error: outError } = await supabase.auth.signOut();
-    if (outError) setError("Sign out did not finish. Check your connection and try again.");
+    stopFollowing();
+    await signOutAccount().catch(() =>
+      setError("Sign out did not finish. Check your connection and try again."),
+    );
   };
   const guest = hydrated && user ? guestWork() : { projects: 0, experiments: 0 };
   const used = hydrated ? storageUse() : 0;
@@ -417,9 +433,15 @@ function Work() {
               {!ready ? null : user ? (
                 <>
                   <p>
-                    Signed in as <span className="break-all font-mono text-xs">{user.email}</span>.
-                    Agents sync to your private storage. Only you can read them unless you create a
-                    share link.
+                    Signed in with wallet{" "}
+                    <Link
+                      to="/auth"
+                      className="break-all font-mono text-xs underline underline-offset-2"
+                    >
+                      {user.address}
+                    </Link>
+                    . Agents sync to your private storage. Only you can read them unless you create
+                    a share link.
                   </p>
                   <p className="font-mono text-xs text-muted-foreground" role="status">
                     {sync.busy
@@ -496,11 +518,11 @@ function Work() {
               ) : (
                 <>
                   <p>
-                    Guest mode. Everything is saved in this browser only. Sign in to sync privately
-                    across devices and to create share links.
+                    Guest mode. Everything is saved in this browser only. Connect a Solana wallet to
+                    sync privately across devices and to create share links.
                   </p>
                   <Link to="/auth" className="btn-ink">
-                    Sign in
+                    Connect wallet
                   </Link>
                 </>
               )}

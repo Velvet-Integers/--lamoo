@@ -528,7 +528,7 @@ export const TrialSchema = z.object({
   timing: z.enum(["stopwatch", "manual"]),
   note: z.string().max(1000),
 });
-const ReviewSchema = z.object({
+export const ReviewSchema = z.object({
   id: z.string().max(80),
   at: when,
   variant: z.string().max(40),

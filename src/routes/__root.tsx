@@ -17,8 +17,17 @@ import { FilmViewer } from "@/components/lab/Photo";
 import { SiteHeader } from "@/components/lab/SiteHeader";
 import { TerminalOverlay } from "@/components/lab/Terminal";
 import { Toaster } from "@/components/ui/sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { scheduleSync, setUser, syncNow, useSync } from "@/lib/lab/cloud";
+import { toast } from "sonner";
+import { observeProvider, onWalletSignOut, stopFollowing } from "@/lib/lab/account/flows";
+import {
+  bindAccount,
+  bootAccount,
+  monitorAccount,
+  scheduleSync,
+  setUser,
+  syncNow,
+  useSync,
+} from "@/lib/lab/cloud";
 import { resetRuns } from "@/lib/lab/engine";
 import { onLocalChange, useStorageError } from "@/lib/lab/store";
 import { clearTerminal, setTerminalOpen } from "@/lib/lab/terminal";
@@ -157,31 +166,24 @@ function RootComponent() {
   useEffect(() => {
     onLocalChange(scheduleSync);
     // When the signed-in person changes, nothing private from the last one may stay on screen.
-    const apply = (u: Parameters<typeof setUser>[0]) => {
-      if (!setUser(u)) return;
+    bindAccount((u, sync) => {
+      if (!setUser(u, sync)) return;
+      observeProvider(u);
       resetRuns();
       clearTerminal();
       queryClient.clear();
-    };
-    if (!cloudEnabled) {
-      apply(null);
-      return;
-    }
-    void supabase.auth.getSession().then(({ data }) => apply(data.session?.user ?? null));
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (
-        event !== "SIGNED_IN" &&
-        event !== "SIGNED_OUT" &&
-        event !== "USER_UPDATED" &&
-        event !== "INITIAL_SESSION"
-      )
-        return;
-      apply(session?.user ?? null);
     });
-    const online = () => void syncNow();
+    onWalletSignOut((reason) => toast(reason));
+    // Only a wallet session checked by the server signs anyone in. Guest mode needs no request to work.
+    const stop = cloudEnabled ? monitorAccount() : undefined;
+    if (!cloudEnabled) setUser(null);
+    const online = () => {
+      if (cloudEnabled) void bootAccount().then(() => syncNow());
+    };
     window.addEventListener("online", online);
     return () => {
-      data.subscription.unsubscribe();
+      stopFollowing();
+      stop?.();
       window.removeEventListener("online", online);
     };
   }, [queryClient]);

@@ -106,7 +106,7 @@ function Gate({ access }: { access: Access | undefined }) {
   if (access?.operator) return null;
   return (
     <p className="text-xs">
-      Shared services require a verified operator account.{" "}
+      Shared services require the operator wallet of this deployment.{" "}
       <Link className="underline" to="/auth">
         Sign in
       </Link>{" "}

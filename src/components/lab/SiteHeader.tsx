@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Wordmark } from "./Wordmark";
+import { shortAddress } from "@/lib/lab/account/siws";
+import { useUser } from "@/lib/lab/cloud";
 import { FRAMES } from "@/lib/lab/gallery";
 import { setTerminalOpen } from "@/lib/lab/terminal";
 
@@ -16,6 +18,8 @@ const LINKS = [
 
 export function SiteHeader() {
   const [menu, setMenu] = useState(false);
+  const { user, ready } = useUser();
+  const account = !ready ? "" : user ? shortAddress(user.address) : "Connect wallet";
   return (
     <header className="sticky top-0 z-40 border-b border-rule bg-background/95 backdrop-blur-sm">
       <div className="mx-auto grid h-14 max-w-[1500px] grid-cols-[auto_1fr_auto] items-center gap-4 px-4 sm:px-8">
@@ -43,6 +47,16 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="col-start-3 flex items-center justify-end gap-2">
+          {account && (
+            <Link
+              to="/auth"
+              aria-label={user ? `Account, wallet ${user.address}` : "Connect wallet"}
+              className="label-mono hidden border-b border-transparent py-1 text-muted-foreground hover:text-ink sm:inline"
+              activeProps={{ className: "!text-ink !border-signal" }}
+            >
+              {account}
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => setTerminalOpen(true)}
@@ -81,6 +95,16 @@ export function SiteHeader() {
                       {l.label}
                     </Link>
                   ))}
+                  {account && (
+                    <Link
+                      to="/auth"
+                      onClick={() => setMenu(false)}
+                      className="label-mono border-t border-rule py-4"
+                      activeProps={{ className: "text-signal" }}
+                    >
+                      {user ? `Account ${account}` : account}
+                    </Link>
+                  )}
                 </nav>
               </Dialog.Content>
             </Dialog.Portal>

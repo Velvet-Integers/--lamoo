@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { accountHeader } from "../account/client";
 import { SpecSchema, type Dataset } from "../types";
 import { z } from "zod";
 export type Configured = Record<
@@ -21,17 +21,13 @@ export async function api<T>(
   signal?: AbortSignal,
   onDispatch?: () => void,
 ): Promise<T> {
-  const auth = import.meta.env["VITE_SUPABASE_URL"]
-    ? (await supabase.auth.getSession()).data.session?.access_token
-    : null;
   if (signal?.aborted) throw new DOMException("Cancelled", "AbortError");
   onDispatch?.();
   const r = await fetch("/v1/" + action, {
     method: body === undefined ? "GET" : "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(auth ? { Authorization: "Bearer " + auth } : {}),
-    },
+    // The wallet session travels in its HttpOnly cookie; no token is readable by this page.
+    headers: { "Content-Type": "application/json", ...accountHeader() },
+    credentials: "same-origin",
     cache: "no-store",
     redirect: "error",
     ...(signal ? { signal } : {}),
