@@ -2,11 +2,23 @@
 
 Give one task to three different interfaces. Try each one on the same data, time the work, and keep the version that helps.
 
-[Run locally](#run-locally) · [Execution lab](#execution-lab) · [Solana ports](#solana-ports) · [Try the gallery dataset](#the-five-photo-test) · [Team trials](#team-trials) · [Release a tool](#release-a-tool) · [Architecture](#architecture) · [Verification](#verification)
+[Run locally](#run-locally) · [What happens next?](#what-happens-next) · [Execution lab](#execution-lab) · [Solana ports](#solana-ports) · [Try the gallery dataset](#the-five-photo-test) · [Team trials](#team-trials) · [Release a tool](#release-a-tool) · [Architecture](#architecture) · [Verification](#verification)
 
 ![The Question Mark Lab home screen with a problem prompt, terminal and a stack of felt cow photographs](docs/images/lab.png)
 
 *The hosted lab with generation enabled. A fresh checkout opens in guest mode and offers **Run locally**.*
+
+## What happens next?
+
+Open `/daily` or press **Ctrl/⌘ K** and type `daily`. Pick an answer before seeing the trace. You can play without a wallet, API key or account. The featured challenge rotates at midnight UTC. The first year has 365 distinct sets of inputs across nine rules. The replay case uses each of its three recorded metrics once, then stays available in the catalogue.
+
+Start with **Cancellation confirmed**. A merchant has already collected 12 USDC out of a 20 USDC allowance. The customer sees a cancellation notice. Can the merchant still collect another 8 USDC? Make your prediction, then change when cancellation takes effect and rerun the same request. A local simulation never moves funds.
+
+Use a challenge link to give a friend the same inputs without giving away your prediction. To compare afterwards, exchange result codes under **Compare with a friend**. Each code discloses your choice and confidence for that variation. Results are self-reported and the comparison stays in that tab. Keep the downloaded receipt for your own review.
+
+To compare with a model, copy the question to an AI you choose and enter its answer before revealing the result. The model never grades the experiment. Try `daily list` or `daily 9` to see how a blind trial checks its request budget before it starts.
+
+The historical case uses a [recorded replay](public/sol2lean/native.json). Two binaries can agree with each other and still disagree with the recorded chain. For arithmetic puzzles, open the isolated Lean checker and select **Check with Lean**. The optional first run downloads about 47 MB. A successful proof covers the displayed statement for those inputs.
 
 ## Connect your tools
 
