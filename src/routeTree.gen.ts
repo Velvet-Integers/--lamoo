@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ConnectRouteImport } from './routes/connect'
+import { Route as DailyRouteImport } from './routes/daily'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as Sol2leanRouteImport } from './routes/sol2lean'
 import { Route as WorkRouteImport } from './routes/work'
@@ -37,6 +38,11 @@ const AuthRoute = AuthRouteImport.update({
 const ConnectRoute = ConnectRouteImport.update({
   id: '/connect',
   path: '/connect',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DailyRoute = DailyRouteImport.update({
+  id: '/daily',
+  path: '/daily',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GalleryRoute = GalleryRouteImport.update({
@@ -99,6 +105,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
+  '/daily': typeof DailyRoute
   '/gallery': typeof GalleryRoute
   '/sol2lean': typeof Sol2leanRoute
   '/work': typeof WorkRoute
@@ -115,6 +122,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
+  '/daily': typeof DailyRoute
   '/gallery': typeof GalleryRoute
   '/sol2lean': typeof Sol2leanRoute
   '/work': typeof WorkRoute
@@ -132,6 +140,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
+  '/daily': typeof DailyRoute
   '/gallery': typeof GalleryRoute
   '/sol2lean': typeof Sol2leanRoute
   '/work': typeof WorkRoute
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/connect'
+    | '/daily'
     | '/gallery'
     | '/sol2lean'
     | '/work'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/connect'
+    | '/daily'
     | '/gallery'
     | '/sol2lean'
     | '/work'
@@ -182,6 +193,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/connect'
+    | '/daily'
     | '/gallery'
     | '/sol2lean'
     | '/work'
@@ -199,6 +211,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   ConnectRoute: typeof ConnectRoute
+  DailyRoute: typeof DailyRoute
   GalleryRoute: typeof GalleryRoute
   Sol2leanRoute: typeof Sol2leanRoute
   WorkRoute: typeof WorkRoute
@@ -233,6 +246,13 @@ declare module '@tanstack/react-router' {
       path: '/connect'
       fullPath: '/connect'
       preLoaderRoute: typeof ConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/daily': {
+      id: '/daily'
+      path: '/daily'
+      fullPath: '/daily'
+      preLoaderRoute: typeof DailyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gallery': {
@@ -319,6 +339,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   ConnectRoute: ConnectRoute,
+  DailyRoute: DailyRoute,
   GalleryRoute: GalleryRoute,
   Sol2leanRoute: Sol2leanRoute,
   WorkRoute: WorkRoute,
