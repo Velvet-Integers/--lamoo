@@ -49,6 +49,7 @@ export function TerminalConsole({
     await execute(text, (to) => {
       setTerminalOpen(false);
       if (typeof to === "string") void navigate({ to });
+      else if ("daily" in to) void navigate({ to: "/daily", search: { case: to.daily } });
       else void navigate({ to: "/lab/$id", params: { id: to.lab } });
     });
   };

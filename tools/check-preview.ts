@@ -54,7 +54,16 @@ try {
       await delay(150);
     }
   }
-  for (const path of ["/", "/connect", "/gallery", "/auth", "/enterprise", "/work", "/sol2lean"]) {
+  for (const path of [
+    "/",
+    "/daily",
+    "/connect",
+    "/gallery",
+    "/auth",
+    "/enterprise",
+    "/work",
+    "/sol2lean",
+  ]) {
     const result = await fetch(base + path, {
       redirect: "manual",
       signal: AbortSignal.timeout(8000),
@@ -62,7 +71,11 @@ try {
     assert.equal(result.status, 200, path);
     const html = await result.text();
     assert.match(html, /<title[^>]*>[^<]*\?\?\?/i, path);
+    if (path === "/daily") {
+      assert.match(html, /what happens next/i, "The public challenge must open for a guest");
+    }
     if (path === "/") {
+      assert.match(html, /href="\/daily(?:[?][^"]*)?"/, "The home page must link to the challenge");
       const css = html.match(/href="(\/assets\/[^"]+\.css)"/)?.[1];
       assert(css, "Missing compiled stylesheet");
       const sheet = await fetch(base + css);

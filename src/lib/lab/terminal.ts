@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { download, slug } from "./csv";
 import { startRun } from "./engine";
 import { pickFile, projectExport, readImport, saveImported } from "./files";
+import { CASES } from "./daily/cases";
 import { FRAMES, frameCount } from "./gallery";
 import { getViewer, openViewer } from "./viewer";
 import { bindRows } from "./normalize";
@@ -13,7 +14,16 @@ import { LIMITS, truncationNote } from "./types";
 
 export type Line = { kind: "in" | "out" | "err" | "ok" | "head"; text: string };
 type Nav = (
-  to: "/" | "/gallery" | "/enterprise" | "/sol2lean" | "/work" | "/auth" | { lab: string },
+  to:
+    | "/"
+    | "/gallery"
+    | "/enterprise"
+    | "/sol2lean"
+    | "/work"
+    | "/auth"
+    | "/daily"
+    | { lab: string }
+    | { daily: string },
 ) => void;
 
 let lines: Line[] = [];
@@ -65,6 +75,11 @@ export const COMMANDS: { name: string; usage: string; about: string }[] = [
     name: "export",
     usage: "export <number> [json|html]",
     about: "Download an agent or its winning interface",
+  },
+  {
+    name: "daily",
+    usage: "daily [list | case number]",
+    about: "Play today's What happens next? challenge",
   },
   { name: "gallery", usage: "gallery [frame number]", about: "Open the film viewer" },
   { name: "enterprise", usage: "enterprise", about: "Open the challenger lab" },
@@ -235,6 +250,28 @@ export async function execute(raw: string, nav: Nav): Promise<void> {
         kind: "ok",
         text: `Film viewer open at frame ${frameCount(getViewer().index)}: ${FRAMES[getViewer().index]?.caption}.`,
       });
+    }
+    case "daily": {
+      if (arg === "list")
+        return print(
+          { kind: "head", text: "What happens next? cases" },
+          ...CASES.map((c, i) => ({
+            kind: "out" as const,
+            text: `${String(i + 1).padStart(2)}  ${c.title}  [${c.domain}]`,
+          })),
+        );
+      if (!arg) {
+        print({ kind: "ok", text: "Opening today's challenge." });
+        return nav("/daily");
+      }
+      const c = /^\d{1,2}$/.test(arg) ? CASES[Number(arg) - 1] : undefined;
+      if (!c)
+        return print({
+          kind: "err",
+          text: `There are ${CASES.length} cases. Use: daily, daily list, or daily 1 to daily ${CASES.length}`,
+        });
+      print({ kind: "ok", text: `Opening case ${arg}: ${c.title}.` });
+      return nav({ daily: c.id });
     }
     case "sol2lean":
       print({ kind: "ok", text: "Opening Solana ports." });

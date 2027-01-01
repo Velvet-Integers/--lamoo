@@ -1,15 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Composer } from "@/components/lab/Composer";
+import { DailyTeaser } from "@/components/lab/DailyExtras";
 import { HeroPhoto } from "@/components/lab/Photo";
 import { Story } from "@/components/lab/Story";
 import { TerminalConsole } from "@/components/lab/Terminal";
 import { Arrow, Label, Mark, Wordmark } from "@/components/lab/Wordmark";
+import { utcDay } from "@/lib/lab/daily/engine";
 import { setTerminalOpen } from "@/lib/lab/terminal";
 
 const DESCRIPTION =
   "Describe a problem or bring a website. Try three working solutions and evolve the best one.";
 
 export const Route = createFileRoute("/")({
+  loader: () => ({ today: utcDay(Date.now()) }),
   head: () => ({
     meta: [
       { title: "??? · Autonomous software lab" },
@@ -24,12 +27,14 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const { today } = Route.useLoaderData();
   return (
     <main id="top">
       <section
         aria-label="Start"
         className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-[1500px] flex-col overflow-x-clip px-4 sm:px-8"
       >
+        <DailyTeaser today={today} />
         <div className="grid flex-1 grid-cols-[minmax(0,0.65fr)_minmax(0,1fr)] items-center gap-x-4 gap-y-6 py-6 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-x-16 lg:py-10">
           <div className="rise-in col-start-1 row-start-1 flex items-center gap-3 self-end lg:self-auto lg:hidden">
             <Mark />
@@ -146,6 +151,9 @@ function Index() {
       <footer className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 px-4 py-8 sm:px-8">
         <Wordmark className="h-5" />
         <nav aria-label="Footer" className="flex flex-wrap gap-6">
+          <Link to="/daily" className="label-mono hover:text-signal">
+            Daily
+          </Link>
           <Link to="/gallery" className="label-mono hover:text-signal">
             Gallery
           </Link>
