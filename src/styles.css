@@ -59,6 +59,7 @@
   --color-terminal-foreground: var(--terminal-foreground);
   --color-terminal-muted: var(--terminal-muted);
   --color-terminal-rule: var(--terminal-rule);
+  --color-terminal-acid: var(--terminal-acid);
   --color-rule: var(--rule);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -88,6 +89,7 @@
   --terminal-foreground: oklch(0.93 0.018 100);
   --terminal-muted: oklch(0.66 0.02 95);
   --terminal-rule: oklch(0.32 0.01 80);
+  --terminal-acid: oklch(0.9 0.18 125);
   --rule: oklch(0.205 0.012 60 / 0.22);
 
   --background: var(--paper);

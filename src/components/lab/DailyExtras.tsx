@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useHydrated } from "@tanstack/react-router";
 import { CASES } from "@/lib/lab/daily/cases";
 import {
   CONFIDENCE,
@@ -21,10 +21,13 @@ import { Arrow, Label, Mark } from "./Wordmark";
 /** The compact home page entry: one tap to today's case, with a tiny spoiler-free preview. */
 export function DailyTeaser({ today }: { today: string }) {
   const { def, params } = dailyInputs(today);
+  const hydrated = useHydrated();
   const frame = FRAMES[frameByRole("observe")] ?? FRAMES[0];
   return (
     <Link
       to="/daily"
+      data-testid="daily-teaser"
+      data-ready={hydrated}
       aria-label={`Play today's challenge: ${def.title}. ${def.question(params)}`}
       className="group mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border border-terminal-rule bg-terminal px-2.5 py-2 text-terminal-foreground sm:gap-4 sm:px-3"
     >
@@ -42,11 +45,11 @@ export function DailyTeaser({ today }: { today: string }) {
           What happens next? · {prettyDay(today)}
         </span>
         <span className="block truncate text-[14px] font-medium sm:text-[15px]">
-          <span className="text-sage">{def.title}.</span>{" "}
+          <span className="text-terminal-acid">{def.title}.</span>{" "}
           <span className="hidden text-terminal-muted sm:inline">{def.question(params)}</span>
         </span>
       </span>
-      <span className="flex shrink-0 items-center gap-2 border border-sage px-2.5 py-2 font-mono text-[11px] uppercase tracking-[0.06em] text-sage group-hover:bg-sage group-hover:text-terminal">
+      <span className="flex shrink-0 items-center gap-2 border border-terminal-acid px-2.5 py-2 font-mono text-[11px] uppercase tracking-[0.06em] text-terminal-acid group-hover:bg-terminal-acid group-hover:text-terminal">
         <span className="sm:hidden">Play today</span>
         <span className="hidden sm:inline">Play today's challenge</span>
         <Arrow />

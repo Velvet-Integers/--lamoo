@@ -34,7 +34,7 @@ export const dayIndex = (day: string) =>
   Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${EPOCH}T00:00:00Z`)) / DAY);
 // Keep the published calendar separate from the catalogue. Appending a case to the
 // catalogue must never silently change an old challenge link.
-const season = [
+const ROTATION = [
   "cancellation",
   "lean-sub",
   "delegate-replace",
@@ -45,12 +45,12 @@ const season = [
   "token-decimals",
   "agent-budget",
 ];
-const recurring = season.filter((id) => id !== "native-history");
+const recurring = ROTATION.filter((id) => id !== "native-history");
 function schedule(day: string) {
   const i = Math.max(0, dayIndex(day));
   // The pinned replay has exactly three distinct questions. Don't invent new records.
-  const afterReplay = i - season.length * 3;
-  const ids = afterReplay < 0 ? season : recurring;
+  const afterReplay = i - ROTATION.length * 3;
+  const ids = afterReplay < 0 ? ROTATION : recurring;
   const offset = afterReplay < 0 ? i : afterReplay;
   const def = caseById(ids[offset % ids.length]!) ?? CASES[0]!;
   return { def, round: Math.floor(offset / ids.length) + (afterReplay < 0 ? 0 : 3) };
@@ -108,6 +108,9 @@ export function dailyInputs(day: string) {
   };
   return { def, params: { ...def.defaults, ...changes() } };
 }
+/** Calendar navigation is in UTC too, including month and year boundaries. */
+export const shiftDay = (day: string, days: number) =>
+  utcDay(Date.parse(`${day}T00:00:00Z`) + days * DAY);
 export const prettyDay = (day: string) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", {
     day: "2-digit",
@@ -400,7 +403,7 @@ export function proposalTemplate(p: Proposal, repo: string): string {
     "3. Add tests to src/test/daily.test.ts for the standard inputs and for at least one variation that changes the outcome.",
     "4. Run the tests, then open a pull request and attach this file. A maintainer checks the rule against the source before the case can appear.",
     "",
-    "New cases are added at the end of the catalogue so existing daily links keep their case.",
+    "New cases are added at the end of the catalogue. Keep the pinned ROTATION list in engine.ts unchanged so existing daily links keep their case.",
   ].join("\n");
 }
 

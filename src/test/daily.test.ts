@@ -31,6 +31,7 @@ import {
   recordKey,
   resolve,
   stake,
+  shiftDay,
   utcDay,
 } from "@/lib/lab/daily/engine";
 import {
@@ -213,6 +214,15 @@ describe("case rules", () => {
       expect(checkParams(c, p)).toBeNull();
       expect(c.run(p, data).answer).not.toBe(base.answer);
     }
+  });
+});
+
+describe("calendar navigation", () => {
+  it("moves UTC days over calendar boundaries without losing the date", () => {
+    expect(shiftDay("2027-01-31", 1)).toBe("2027-02-01");
+    expect(shiftDay("2027-03-01", -1)).toBe("2027-02-28");
+    expect(shiftDay("2028-02-28", 1)).toBe("2028-02-29");
+    expect(shiftDay("2027-12-31", 1)).toBe("2028-01-01");
   });
 });
 

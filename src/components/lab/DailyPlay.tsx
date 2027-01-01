@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PeerReview } from "./DailyPeer";
-import { Link } from "@tanstack/react-router";
+import { Link, useHydrated } from "@tanstack/react-router";
 import { useReducedMotion } from "motion/react";
 import {
   CASES,
@@ -15,6 +15,8 @@ import {
 } from "@/lib/lab/daily/cases";
 import {
   CONFIDENCE,
+  parseDay,
+  shiftDay,
   EVIDENCE_LABEL,
   LETTERS,
   aiPrompt,
@@ -132,7 +134,7 @@ function ContextCard({ c }: { c: Context }) {
         <figcaption className="border-b border-terminal-rule px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-terminal-muted">
           &gt;_ {c.title}
         </figcaption>
-        <pre className="overflow-x-auto px-4 py-4 font-mono text-[13px] leading-6 text-sage sm:text-[15px]">
+        <pre className="overflow-x-auto px-4 py-4 font-mono text-[13px] leading-6 text-terminal-acid sm:text-[15px]">
           {c.lines.join("\n")}
         </pre>
         {c.footer && (
@@ -168,21 +170,24 @@ function ContextCard({ c }: { c: Context }) {
       </figure>
     );
   return (
-    <figure className="perforated bg-card px-5 py-7 font-mono text-[12px] leading-5 text-ink shadow-(--shadow-sheet) sm:text-[13px]">
-      <figcaption className="border-b border-dashed border-ink pb-3 text-center">
+    <figure className="perforated bg-card px-4 py-4 sm:px-5 sm:py-7 font-mono text-[12px] leading-5 text-ink shadow-(--shadow-sheet) sm:text-[13px]">
+      <figcaption className="border-b border-dashed border-ink pb-2 sm:pb-3 text-center">
         <span className="block text-[13px] font-semibold tracking-[0.2em]">???</span>
         <span className="label-mono mt-1 block">{c.title}</span>
       </figcaption>
       <dl className="divide-y divide-dashed divide-rule">
         {c.rows.map((r) => (
-          <div key={r.k} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-2">
+          <div
+            key={r.k}
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 py-1.5 sm:py-2"
+          >
             <dt className="min-w-0 text-muted-foreground">{r.k}</dt>
-            <dd className="max-w-[16ch] text-right font-medium break-words sm:max-w-none">{r.v}</dd>
+            <dd className="max-w-[19ch] text-right font-medium break-words sm:max-w-none">{r.v}</dd>
           </div>
         ))}
       </dl>
       {c.footer && (
-        <p className="border-t border-dashed border-ink pt-3 text-center text-[11px] text-muted-foreground">
+        <p className="border-t border-dashed border-ink pt-2 sm:pt-3 text-center text-[11px] text-muted-foreground">
           {c.footer}
         </p>
       )}
@@ -206,6 +211,7 @@ type Run = { params: Params; outcome: Outcome; counted: boolean | null; before?:
 
 export function DailyPlay({ r, today }: { r: Resolved; today: string }) {
   const { def, params } = r;
+  const hydrated = useHydrated();
   const reduce = useReducedMotion();
   const book = useBook();
   const saved = useBookSaved();
@@ -320,7 +326,11 @@ export function DailyPlay({ r, today }: { r: Resolved; today: string }) {
       : "";
 
   return (
-    <div className="mx-auto max-w-[1180px] px-4 pb-16 sm:px-8">
+    <div
+      data-testid="daily-play"
+      data-ready={hydrated}
+      className="mx-auto max-w-[1180px] px-4 pb-16 sm:px-8"
+    >
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-rule py-4">
         <span className="flex items-center gap-3">
           <Mark />
@@ -336,6 +346,39 @@ export function DailyPlay({ r, today }: { r: Resolved; today: string }) {
         </Label>
       </header>
 
+      <nav
+        aria-label="Challenge days"
+        className="mt-3 flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.06em]"
+      >
+        {r.day && parseDay(shiftDay(r.day, -1)) && (
+          <Link
+            to="/daily"
+            search={{ date: shiftDay(r.day, -1) }}
+            className="py-2 underline underline-offset-4 hover:text-signal"
+          >
+            Previous day
+          </Link>
+        )}
+        <Link to="/daily" className="py-2 underline underline-offset-4 hover:text-signal">
+          Today
+        </Link>
+        {r.day && parseDay(shiftDay(r.day, 1)) && (
+          <Link
+            to="/daily"
+            search={{ date: shiftDay(r.day, 1) }}
+            className="py-2 underline underline-offset-4 hover:text-signal"
+          >
+            Next day
+          </Link>
+        )}
+        <a
+          href="#catalogue"
+          className="ml-auto py-2 underline underline-offset-4 hover:text-signal"
+        >
+          All cases
+        </a>
+      </nav>
+
       {r.notices.map((n) => (
         <p
           key={n}
@@ -346,7 +389,7 @@ export function DailyPlay({ r, today }: { r: Resolved; today: string }) {
         </p>
       ))}
 
-      <div className="mt-6 grid gap-8 lg:mt-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14">
+      <div className="mt-5 grid gap-5 sm:gap-8 lg:mt-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14">
         <div className="min-w-0">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
             <div className="min-w-0">
@@ -357,7 +400,7 @@ export function DailyPlay({ r, today }: { r: Resolved; today: string }) {
               <h1
                 id="daily-question"
                 tabIndex={-1}
-                className="mt-3 font-display text-[clamp(1.85rem,7.2vw,3.9rem)] leading-[0.98] font-bold tracking-[-0.055em] text-ink outline-hidden"
+                className="mt-3 font-display text-[clamp(1.85rem,7.2vw,3.3rem)] leading-[0.98] font-bold tracking-[-0.055em] text-ink outline-hidden"
               >
                 {def.question(params)}
               </h1>
@@ -374,7 +417,7 @@ export function DailyPlay({ r, today }: { r: Resolved; today: string }) {
               </div>
             )}
           </div>
-          <div className="mt-6 max-w-[560px] lg:mt-8">
+          <div className="mt-4 max-w-[560px] sm:mt-6 lg:mt-8">
             {def.needs && native.status === "loading" ? (
               <p
                 role="status"
@@ -423,7 +466,7 @@ export function DailyPlay({ r, today }: { r: Resolved; today: string }) {
                     <span className="keycap">{LETTERS[o.id]}</span>
                     <span className="min-w-0 break-words">{o.label}</span>
                     {done && (isAnswer || picked) && (
-                      <span className="label-mono shrink-0">
+                      <span className="font-mono text-[9px] shrink-0">
                         {isAnswer ? (picked ? "Result · yours" : "Result") : "Yours"}
                       </span>
                     )}
@@ -551,7 +594,7 @@ export function DailyPlay({ r, today }: { r: Resolved; today: string }) {
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span className="min-w-0 text-terminal-muted">{s.label}</span>
-                  <span className="min-w-0 break-words text-sage">{s.value}</span>
+                  <span className="min-w-0 break-words text-terminal-acid">{s.value}</span>
                 </li>
               ))}
               {!done && (
@@ -561,7 +604,7 @@ export function DailyPlay({ r, today }: { r: Resolved; today: string }) {
               )}
             </ol>
             {done && (
-              <p className="rise-in border-t border-terminal-rule px-4 py-4 font-mono text-[15px] font-semibold text-sage sm:px-6 sm:text-lg">
+              <p className="rise-in border-t border-terminal-rule px-4 py-4 font-mono text-[15px] font-semibold text-terminal-acid sm:px-6 sm:text-lg">
                 RESULT{" "}
                 <span className="text-terminal-foreground">
                   {optionLabel(run.params, run.outcome.answer)}
@@ -626,7 +669,7 @@ export function DailyPlay({ r, today }: { r: Resolved; today: string }) {
                     <h2 id="daily-lean" className="label-mono">
                       Prove it yourself
                     </h2>
-                    <pre className="mt-3 overflow-x-auto border border-terminal-rule bg-terminal px-4 py-3 font-mono text-[13px] leading-6 text-sage">
+                    <pre className="mt-3 overflow-x-auto border border-terminal-rule bg-terminal px-4 py-3 font-mono text-[13px] leading-6 text-terminal-acid">
                       {theorem}
                     </pre>
                     <p className="mt-3 max-w-[64ch] text-[15px] leading-relaxed text-ink/85">
