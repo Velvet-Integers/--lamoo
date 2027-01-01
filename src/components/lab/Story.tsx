@@ -6,7 +6,7 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
-import { Link } from "@tanstack/react-router";
+import { Link, useHydrated } from "@tanstack/react-router";
 import { sortedProjects, useLab } from "@/lib/lab/store";
 import type { LabEvent } from "@/lib/lab/types";
 import { FRAMES, frameByRole, frameNo } from "@/lib/lab/gallery";
@@ -62,7 +62,8 @@ const PROCESS: LabEvent[] = [
 export function Story() {
   const ref = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
-  const reduce = useReducedMotion();
+  const prefersReducedMotion = useReducedMotion();
+  const reduce = useHydrated() && prefersReducedMotion;
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const [active, setActive] = useState(0);
   const [dot, setDot] = useState({ x: 40, y: 150, len: 0, total: 4000 });

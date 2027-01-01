@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { useHydrated } from "@tanstack/react-router";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   animate,
@@ -72,7 +73,8 @@ export function Print({
   priority?: boolean;
   interactive?: boolean;
 }) {
-  const reduce = useReducedMotion();
+  const prefersReducedMotion = useReducedMotion();
+  const reduce = useHydrated() && prefersReducedMotion;
   const canvas = useRef<HTMLCanvasElement>(null);
   const focus = useRef<{ u: number; v: number } | null>(null);
   const pressed = useRef(false);
@@ -352,7 +354,8 @@ export function HeroPhoto() {
   const frames = FRAMES;
   const n = frames.length;
   const { index, mode } = useViewer();
-  const reduce = useReducedMotion();
+  const prefersReducedMotion = useReducedMotion();
+  const reduce = useHydrated() && prefersReducedMotion;
   const wrap = useRef<HTMLDivElement>(null);
   const flying = useRef(false);
   const pointer = useRef("mouse");
