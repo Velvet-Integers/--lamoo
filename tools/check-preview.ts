@@ -57,6 +57,7 @@ try {
   for (const path of [
     "/",
     "/daily",
+    "/drive",
     "/connect",
     "/gallery",
     "/auth",
@@ -71,11 +72,15 @@ try {
     assert.equal(result.status, 200, path);
     const html = await result.text();
     assert.match(html, /<title[^>]*>[^<]*\?\?\?/i, path);
+    if (path === "/drive") {
+      assert.match(html, /Agent Driving Test/i);
+    }
     if (path === "/daily") {
       assert.match(html, /what happens next/i, "The public challenge must open for a guest");
     }
     if (path === "/") {
       assert.match(html, /href="\/daily(?:[?][^"]*)?"/, "The home page must link to the challenge");
+      assert(html.includes('href="/drive"'), "Missing driving test entry");
       const css = html.match(/href="(\/assets\/[^"]+\.css)"/)?.[1];
       assert(css, "Missing compiled stylesheet");
       const sheet = await fetch(base + css);
@@ -104,6 +109,7 @@ try {
   assert.equal(ai.status, 503, "Unconfigured AI endpoint should be unavailable");
   assert.match(await ai.text(), /local mode/i);
   console.log("OK unconfigured AI endpoint");
+  execFileSync(process.execPath, ["tools/check-drive.mjs", base], { stdio: "inherit" });
   execFileSync(process.execPath, ["tools/check-api.mjs", base], {
     stdio: "inherit",
     env: { ...process.env, LAB_API_KEY: apiKey },
