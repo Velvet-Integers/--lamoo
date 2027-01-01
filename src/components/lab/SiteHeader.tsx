@@ -10,6 +10,7 @@ import { setTerminalOpen } from "@/lib/lab/terminal";
 const LINKS = [
   { to: "/", label: "Lab" },
   { to: "/gallery", label: "Gallery" },
+  { to: "/drive", label: "Driving test" },
   { to: "/enterprise", label: "Enterprise" },
   { to: "/sol2lean", label: "Solana" },
   { to: "/connect", label: "Connect" },
@@ -33,7 +34,7 @@ export function SiteHeader() {
           />
           <Wordmark className="h-6" />
         </Link>
-        <nav aria-label="Main" className="hidden justify-center gap-3 lg:flex xl:gap-8">
+        <nav aria-label="Main" className="hidden justify-center gap-3 min-[1300px]:flex 2xl:gap-6">
           {LINKS.map((l) => (
             <Link
               key={l.to}
@@ -80,14 +81,17 @@ export function SiteHeader() {
             <span className="keycap hidden sm:inline-flex">^K</span>
           </button>
           <Dialog.Root open={menu} onOpenChange={setMenu}>
-            <Dialog.Trigger className="btn-line h-9 !px-3 lg:hidden" aria-label="Open menu">
+            <Dialog.Trigger
+              className="btn-line h-9 !px-3 min-[1300px]:hidden"
+              aria-label="Open menu"
+            >
               Menu
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/40" />
               <Dialog.Content
                 aria-describedby={undefined}
-                className="fixed inset-x-0 top-0 z-50 border-b border-ink bg-background p-5"
+                className="fixed inset-x-0 top-0 z-50 max-h-dvh overflow-y-auto border-b border-ink bg-background p-5"
               >
                 <div className="mb-6 flex items-center justify-between">
                   <Dialog.Title className="label-mono">Menu</Dialog.Title>

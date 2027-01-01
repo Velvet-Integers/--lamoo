@@ -13,9 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as DailyRouteImport } from './routes/daily'
+import { Route as DriveRouteImport } from './routes/drive'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as Sol2leanRouteImport } from './routes/sol2lean'
 import { Route as WorkRouteImport } from './routes/work'
+import { Route as ApiDriveRouteImport } from './routes/api/drive'
 import { Route as EnterpriseIndexRouteImport } from './routes/enterprise/index'
 import { Route as EnterpriseIdRouteImport } from './routes/enterprise/$id'
 import { Route as JoinTokenRouteImport } from './routes/join/$token'
@@ -45,6 +47,11 @@ const DailyRoute = DailyRouteImport.update({
   path: '/daily',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DriveRoute = DriveRouteImport.update({
+  id: '/drive',
+  path: '/drive',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GalleryRoute = GalleryRouteImport.update({
   id: '/gallery',
   path: '/gallery',
@@ -58,6 +65,11 @@ const Sol2leanRoute = Sol2leanRouteImport.update({
 const WorkRoute = WorkRouteImport.update({
   id: '/work',
   path: '/work',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDriveRoute = ApiDriveRouteImport.update({
+  id: '/api/drive',
+  path: '/api/drive',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnterpriseIndexRoute = EnterpriseIndexRouteImport.update({
@@ -106,9 +118,11 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
   '/daily': typeof DailyRoute
+  '/drive': typeof DriveRoute
   '/gallery': typeof GalleryRoute
   '/sol2lean': typeof Sol2leanRoute
   '/work': typeof WorkRoute
+  '/api/drive': typeof ApiDriveRoute
   '/enterprise/$id': typeof EnterpriseIdRoute
   '/join/$token': typeof JoinTokenRoute
   '/lab/$id': typeof LabIdRoute
@@ -123,9 +137,11 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
   '/daily': typeof DailyRoute
+  '/drive': typeof DriveRoute
   '/gallery': typeof GalleryRoute
   '/sol2lean': typeof Sol2leanRoute
   '/work': typeof WorkRoute
+  '/api/drive': typeof ApiDriveRoute
   '/enterprise/$id': typeof EnterpriseIdRoute
   '/join/$token': typeof JoinTokenRoute
   '/lab/$id': typeof LabIdRoute
@@ -141,9 +157,11 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
   '/daily': typeof DailyRoute
+  '/drive': typeof DriveRoute
   '/gallery': typeof GalleryRoute
   '/sol2lean': typeof Sol2leanRoute
   '/work': typeof WorkRoute
+  '/api/drive': typeof ApiDriveRoute
   '/enterprise/$id': typeof EnterpriseIdRoute
   '/join/$token': typeof JoinTokenRoute
   '/lab/$id': typeof LabIdRoute
@@ -160,9 +178,11 @@ export interface FileRouteTypes {
     | '/auth'
     | '/connect'
     | '/daily'
+    | '/drive'
     | '/gallery'
     | '/sol2lean'
     | '/work'
+    | '/api/drive'
     | '/enterprise/$id'
     | '/join/$token'
     | '/lab/$id'
@@ -177,9 +197,11 @@ export interface FileRouteTypes {
     | '/auth'
     | '/connect'
     | '/daily'
+    | '/drive'
     | '/gallery'
     | '/sol2lean'
     | '/work'
+    | '/api/drive'
     | '/enterprise/$id'
     | '/join/$token'
     | '/lab/$id'
@@ -194,9 +216,11 @@ export interface FileRouteTypes {
     | '/auth'
     | '/connect'
     | '/daily'
+    | '/drive'
     | '/gallery'
     | '/sol2lean'
     | '/work'
+    | '/api/drive'
     | '/enterprise/$id'
     | '/join/$token'
     | '/lab/$id'
@@ -212,9 +236,11 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ConnectRoute: typeof ConnectRoute
   DailyRoute: typeof DailyRoute
+  DriveRoute: typeof DriveRoute
   GalleryRoute: typeof GalleryRoute
   Sol2leanRoute: typeof Sol2leanRoute
   WorkRoute: typeof WorkRoute
+  ApiDriveRoute: typeof ApiDriveRoute
   EnterpriseIdRoute: typeof EnterpriseIdRoute
   JoinTokenRoute: typeof JoinTokenRoute
   LabIdRoute: typeof LabIdRoute
@@ -255,6 +281,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DailyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/drive': {
+      id: '/drive'
+      path: '/drive'
+      fullPath: '/drive'
+      preLoaderRoute: typeof DriveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gallery': {
       id: '/gallery'
       path: '/gallery'
@@ -274,6 +307,13 @@ declare module '@tanstack/react-router' {
       path: '/work'
       fullPath: '/work'
       preLoaderRoute: typeof WorkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/drive': {
+      id: '/api/drive'
+      path: '/api/drive'
+      fullPath: '/api/drive'
+      preLoaderRoute: typeof ApiDriveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/enterprise/': {
@@ -340,9 +380,11 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ConnectRoute: ConnectRoute,
   DailyRoute: DailyRoute,
+  DriveRoute: DriveRoute,
   GalleryRoute: GalleryRoute,
   Sol2leanRoute: Sol2leanRoute,
   WorkRoute: WorkRoute,
+  ApiDriveRoute: ApiDriveRoute,
   EnterpriseIdRoute: EnterpriseIdRoute,
   JoinTokenRoute: JoinTokenRoute,
   LabIdRoute: LabIdRoute,

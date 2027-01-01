@@ -34,7 +34,17 @@ function Index() {
         aria-label="Start"
         className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-[1500px] flex-col overflow-x-clip px-4 sm:px-8"
       >
-        <DailyTeaser today={today} />
+        <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <DailyTeaser today={today} />
+          <Link
+            to="/drive"
+            className="mt-2 flex items-center justify-between gap-3 border border-ink bg-sage px-3 py-2 text-sm font-semibold transition-colors hover:bg-terminal-acid sm:mt-3 sm:gap-5 sm:px-4 sm:text-base"
+            data-testid="drive-link"
+          >
+            <span>The Agent Driving Test</span>
+            <Arrow />
+          </Link>
+        </div>
         <div className="grid flex-1 grid-cols-[minmax(0,0.65fr)_minmax(0,1fr)] items-center gap-x-4 gap-y-6 py-6 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-x-16 lg:py-10">
           <div className="rise-in col-start-1 row-start-1 flex items-center gap-3 self-end lg:self-auto lg:hidden">
             <Mark />
