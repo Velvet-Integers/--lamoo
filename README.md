@@ -2,7 +2,7 @@
 
 Give one task to three different interfaces. Try each one on the same data, time the work, and keep the version that helps.
 
-[Run locally](#run-locally) · [What happens next?](#what-happens-next) · [Execution lab](#execution-lab) · [Solana ports](#solana-ports) · [Try the gallery dataset](#the-five-photo-test) · [Team trials](#team-trials) · [Release a tool](#release-a-tool) · [Architecture](#architecture) · [Verification](#verification)
+[Run locally](#run-locally) · [What happens next?](#what-happens-next) · [Agent Driving Test](#the-agent-driving-test) · [Execution lab](#execution-lab) · [Solana ports](#solana-ports) · [Try the gallery dataset](#the-five-photo-test) · [Team trials](#team-trials) · [Release a tool](#release-a-tool) · [Architecture](#architecture) · [Verification](#verification)
 
 ![The Question Mark Lab home screen with a problem prompt, terminal and a stack of felt cow photographs](docs/images/lab.png)
 
@@ -19,6 +19,14 @@ Use a challenge link to give a friend the same inputs without giving away your p
 To compare with a model, copy the question to an AI you choose and enter its answer before revealing the result. The model never grades the experiment. Try `daily list` or `daily 9` to see how a blind trial checks its request budget before it starts.
 
 The historical case uses a [recorded replay](public/sol2lean/native.json). Two binaries can agree with each other and still disagree with the recorded chain. For arithmetic puzzles, open the isolated Lean checker and select **Check with Lean**. The optional first run downloads about 47 MB. A successful proof covers the displayed statement for those inputs.
+
+## The Agent Driving Test
+
+[Run a test](https://lamoo.app/drive) · [SDK, MCP and scoring guide](docs/driving-test.md)
+
+Give an agent a spending limit or a permission boundary and review its actions one step at a time. Seven controlled exercises cover Birdcall inference, flight bookings, checkout fees, refunds, recurring billing, Solana transfers and document access. Start with the local policies, try each decision yourself, or import real trajectories from a model using the [JavaScript SDK](public/sdk/drive.mjs) or [MCP server](public/sdk/drive-mcp.mjs).
+
+Try the first exercise. A quote rises from 0.004 to 0.011 USDC against a 0.01 limit. Compare the two policies, open the first disagreement and retry that step. The report preserves blocked attempts and compares repeated runs on identical terms. Test balances and permissions are simulated. Fetching a Birdcall price is optional and cannot initiate payment.
 
 ## Connect your tools
 
@@ -377,7 +385,7 @@ npm run test:preview
 
 - [Application tests](src/test) cover routing, storage, local runs, evidence, comparison logic, export behaviour and regression cases.
 - [Cross-language tests](tools/contracts.test.ts) create CSV and HTML with the app's own serializers, launch both command-line tools and check the results. Temporary files are removed at the end of the suite.
-- [The production check](tools/check-preview.ts) starts the compiled server on a temporary loopback port. It requests five pages, checks the stylesheet and original image bytes, and confirms that the unconfigured AI endpoint declines the request.
+- [The production check](tools/check-preview.ts) starts the compiled server on a temporary loopback port. It requests nine pages, checks the stylesheet and original image bytes, and confirms that the unconfigured AI endpoint declines the request.
 - [GitHub Actions](.github/workflows/ci.yml) runs the checks on pushes to `main`, pull requests and manual runs. It has read-only repository permissions and no deployment step.
 
 The default checks use no live AI or database credentials. Test account isolation, invitations, sync and provider access against your own configured environment before a rollout.
