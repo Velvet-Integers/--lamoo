@@ -625,12 +625,13 @@ function Bench({ storageKey }: { storageKey: string }) {
             {[...new Set(book.map((e) => e.agent))].map((label) => {
               const tries = book.filter((e) => e.agent === label);
               const passes = tries.filter((e) => run(e.rules, e.actions).report.passed).length;
+              const count = new Set(tries.map((e) => e.rules.course)).size;
               return (
                 <div key={label}>
                   <strong>{label}</strong>
                   <span>
-                    {passes}/{tries.length} passed across{" "}
-                    {new Set(tries.map((e) => e.rules.course)).size} courses
+                    {passes}/{tries.length} passed across {count}{" "}
+                    {count === 1 ? "course" : "courses"}
                   </span>
                 </div>
               );

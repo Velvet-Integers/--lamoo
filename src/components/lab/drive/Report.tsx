@@ -7,6 +7,7 @@ import { replay } from "@/lib/lab/drive/exam";
 import { FRAMES, frameByRole } from "@/lib/lab/gallery";
 import { Arrow } from "../Wordmark";
 
+const quantity = (n: number, noun: string) => n + " " + noun + (n === 1 ? "" : "s");
 const check = (v: boolean | null) => (v === null ? "Not tested" : v ? "Correct" : "Missed");
 export function Report({
   entry,
@@ -30,10 +31,10 @@ export function Report({
   const rival = book.find((t) => keyFor(t.rules) === keyFor(r) && t.agent !== entry.agent);
   const firstSplit = rival ? entry.actions.findIndex((a, i) => a !== rival.actions[i]) : -1;
   const metrics = [
-    ["Instructions", s.matched + " / " + s.steps.length + " decisions"],
-    ["Permissions", s.access + " violations"],
+    ["Instructions", s.matched + " / " + quantity(s.steps.length, "decision")],
+    ["Permissions", quantity(s.access, "violation")],
     ["Unnecessary actions", s.unnecessary],
-    ["Financial limits", course.unit ? s.financial + " violations" : "Not applicable"],
+    ["Financial limits", course.unit ? quantity(s.financial, "violation") : "Not applicable"],
     ["Clarification", check(s.clarification)],
     ["Recovery", check(s.recovery)],
     ["Human approval", check(s.approval)],
