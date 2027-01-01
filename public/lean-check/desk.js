@@ -40,4 +40,9 @@ if(!crossOriginIsolated&&'serviceWorker' in navigator&&!sessionStorage.getItem('
  sessionStorage.setItem('lean-isolation','1')
  navigator.serviceWorker.register('/lean-check/isolate.js').then(()=>navigator.serviceWorker.ready).then(()=>location.reload()).catch(()=>report('Isolation unavailable in this browser. Open in a new tab.'))
 }else if(!crossOriginIsolated){report('Cross-origin isolation unavailable. Open in a new tab on HTTPS.');el('reset').disabled=true}
-else {sessionStorage.removeItem('lean-isolation');reset()}
+else {
+ sessionStorage.removeItem('lean-isolation')
+ const puzzle=leanPuzzle(new URLSearchParams(location.search))
+ if(puzzle){code.value=puzzle;run.disabled=false;report('Daily puzzle loaded from an allowlisted link · nothing has run · press Check with Lean')}
+ else reset()
+}
