@@ -2,11 +2,19 @@
 
 Give one task to three different interfaces. Try each one on the same data, time the work, and keep the version that helps.
 
-[Run locally](#run-locally) · [What happens next?](#what-happens-next) · [Agent Driving Test](#the-agent-driving-test) · [Execution lab](#execution-lab) · [Solana ports](#solana-ports) · [Try the gallery dataset](#the-five-photo-test) · [Team trials](#team-trials) · [Release a tool](#release-a-tool) · [Architecture](#architecture) · [Verification](#verification)
+[Run locally](#run-locally) · [Lean 4 launchpad](#lean-4-launchpad) · [What happens next?](#what-happens-next) · [Agent Driving Test](#the-agent-driving-test) · [Execution lab](#execution-lab) · [Solana ports](#solana-ports) · [Try the gallery dataset](#the-five-photo-test) · [Team trials](#team-trials) · [Release a tool](#release-a-tool) · [Architecture](#architecture) · [Verification](#verification)
 
 ![The Question Mark Lab home screen with a problem prompt, terminal and a stack of felt cow photographs](docs/images/lab.png)
 
 *The hosted lab with generation enabled. A fresh checkout opens in guest mode and offers **Run locally**.*
+
+## Lean 4 launchpad
+
+[Try it on Solana devnet](https://lamoo.app/launch) · [Reproduce the proof and check transactions](docs/launch.md)
+
+Compare a creator’s promises with a real Meteora configuration. Test liquidity access over time, simulate a stalled migration and inspect the token passport. A failed rule blocks launch and lets a second wallet claim the funded bounty. A passing record can launch after review. Lean verifies the stated policy. The guard and the client check its application to the launch.
+
+Open the [blocked proposal](https://lamoo.app/launch?passport=79CcvzVCJAyGWDm7dorjkNryAXLmZuHEN9jPPevVkhkJ) or [graduated pool](https://lamoo.app/launch?passport=7ziVosRnMF4YgYNy411sZzuadY53x5FcGCWsrWr7eWCR) without a wallet. Only devnet test tokens are supported.
 
 ## What happens next?
 
