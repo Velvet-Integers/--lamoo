@@ -1,0 +1,38 @@
+[
+  {
+    "address": "GY5YZtsgbSGDPHLY7etLT7Dz2pmEu3MSRbJDNg58dn4Q",
+    "hash": "e078bd49bb998f9dad4d3ec2b16ddd8dda386b6f5274b5434dc202188f03df01",
+    "signature": "3RaC1XGG7a5qGwvvCKmtf7dBsWa9evxXbnzkkNBUbi2gKSQRoFErZ1oZuRHdzz1rfQDAryxfx6W2xWY5sTXbasZr",
+    "supply": 1000000000,
+    "fee": 100,
+    "permanent": 100,
+    "threshold": 100000000,
+    "cliff": 0,
+    "frequency": 0,
+    "periods": 0
+  },
+  {
+    "address": "2XqC9VGSmKCLgKXamqA5vhECsWYbGHdj7J9s7KS8AsYx",
+    "hash": "cd3309cca623f317ea3ba8259122215b2f1e290cb29a5505a08826672e2a420a",
+    "signature": "2diPeJNAUotbqTN65YeaJAtMM4fFvKzEFL3DL6yjdbnp6U8faATAayrciswHCyYhoH2M7Eb79jvsi4h7APCwq6xZ",
+    "supply": 100000000,
+    "fee": 50,
+    "permanent": 75,
+    "threshold": 200000000,
+    "cliff": 2592000,
+    "frequency": 518400,
+    "periods": 10
+  },
+  {
+    "address": "8ehJ5uyXtAxFLstWv1yGFqyJt7qUAkew5pT3FtD5EDmy",
+    "hash": "20478aa062584f9d4338f167be7d3808d5897c186f345eb41b2d93d706b347db",
+    "signature": "2QXr8tveL3Tn2fX3e1uV4ibk7rFCiy3gVYtSPcjYmTgbHdhSJfWfKXkhjpkFM88C8nn8GYzv1PK6NLfgzFjHuqXS",
+    "supply": 10000000,
+    "fee": 150,
+    "permanent": 50,
+    "threshold": 150000000,
+    "cliff": 0,
+    "frequency": 0,
+    "periods": 0
+  }
+]
