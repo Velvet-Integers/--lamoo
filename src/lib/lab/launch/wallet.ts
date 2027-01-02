@@ -3,10 +3,11 @@ import { getWallets } from "@wallet-standard/app";
 import type { Wallet, WalletAccount } from "@wallet-standard/base";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { base58 } from "@scure/base";
-import { cluster, rpc, verified } from "./net";
+import { cluster, type MarketApi, type LaunchRPC } from "./net";
+import { networks, plan, type Network } from "./chain";
+import { activation, buildStep, estimate } from "./install";
 import { digest } from "./policy";
 
-const chain = "solana:devnet";
 type Connect = { connect(): Promise<{ accounts: readonly WalletAccount[] }> };
 type Sign = {
   signTransaction(req: {
@@ -15,27 +16,29 @@ type Sign = {
     transaction: Uint8Array;
   }): Promise<readonly { signedTransaction: Uint8Array }[]>;
 };
-export const options = () =>
+export const options = (network: Network) =>
   getWallets()
     .get()
     .filter(
       (w) =>
         w.features["standard:connect"] &&
         w.features["solana:signTransaction"] &&
-        w.chains.includes(chain),
+        w.chains.includes(networks[network].chain),
     );
-export async function connect(wallet: Wallet) {
+export async function connect(wallet: Wallet, network: Network) {
+  const { chain } = networks[network];
   const { accounts } = await (wallet.features["standard:connect"] as Connect).connect();
   const account = accounts.find(
     (a) => a.chains.includes(chain) && a.features.includes("solana:signTransaction"),
   );
-  if (!account) throw Error("Switch your wallet to Solana devnet and reconnect");
+  if (!account) throw Error("Switch your wallet to Solana " + network + " and reconnect");
   const actor = K.createNoopSigner(K.address(account.address));
   return {
     actor,
+    network,
     name: wallet.name,
     sign: async (transaction: Uint8Array) => {
-      if (!wallet.accounts.some((a) => a.address === actor.address))
+      if (!wallet.accounts.some((a) => a.address === actor.address && a.chains.includes(chain)))
         throw Error("Wallet changed. Reconnect before signing.");
       const [s] = await (wallet.features["solana:signTransaction"] as Sign).signTransaction({
         account,
@@ -54,14 +57,41 @@ function simError(logs: readonly string[] | null, err: unknown) {
       ?.filter((x) => /Error Message|insufficient|failed:/.test(x))
       .slice(-2)
       .join(" ") || JSON.stringify(err, (_, v) => (typeof v === "bigint" ? String(v) : v));
-  return Error("Devnet simulation failed. Nothing sent. " + last.slice(0, 250));
+  return Error("Simulation failed. Nothing sent. " + last.slice(0, 250));
 }
 export async function prepare(
+  api: MarketApi,
   owner: K.TransactionSigner,
   profile: number,
   ins: readonly K.Instruction[],
 ) {
-  await Promise.all([cluster(), verified(profile)]);
+  return simulate(api.rpc, api.registry.network, owner, ins, async () => {
+    await api.verified(profile);
+  });
+}
+export async function prepareInstall(rpc: LaunchRPC, w: Session, stage: number) {
+  if (w.network !== "mainnet" || w.actor.address !== plan.owner)
+    throw Error("Connect the mainnet operator wallet.");
+  const check = async () => {
+    const state = await activation(rpc);
+    if (state.ready || state.stage !== stage)
+      throw Error("Deployment state changed. Refresh before proceeding.");
+    return state;
+  };
+  const state = await check(),
+    costs = await estimate(rpc, state);
+  if (state.balance < costs.required) throw Error("Insufficient SOL for the remaining deployment.");
+  const ins = await buildStep(rpc, w.actor, state, costs);
+  return simulate(rpc, "mainnet", w.actor, ins, check);
+}
+async function simulate(
+  rpc: LaunchRPC,
+  network: Network,
+  owner: K.TransactionSigner,
+  ins: readonly K.Instruction[],
+  check: () => Promise<unknown>,
+) {
+  await Promise.all([cluster(rpc, network), check()]);
   const [{ value: bh }, { value: before }] = await Promise.all([
     rpc.getLatestBlockhash({ commitment: "confirmed" }).send(),
     rpc.getBalance(owner.address, { commitment: "confirmed" }).send(),
@@ -74,7 +104,8 @@ export async function prepare(
   );
   const tx = await K.partiallySignTransactionMessageWithSigners(msg);
   const wire = K.getBase64EncodedWireTransaction(tx);
-  if (wire.length > 1644) throw Error("Transaction exceeds the network packet limit");
+  if (K.getTransactionEncoder().encode(tx).length > 1232)
+    throw Error("Transaction exceeds the network packet limit");
   const { value: sim } = await rpc
     .simulateTransaction(wire, {
       encoding: "base64",
@@ -88,7 +119,10 @@ export async function prepare(
   if (after == null) throw Error("No post-simulation balance. Nothing sent.");
   return {
     tx,
-    profile,
+    network,
+    rpc,
+    check,
+    expiry: bh.lastValidBlockHeight,
     owner: owner.address,
     delta: after - before,
     created: Date.now(),
@@ -96,6 +130,52 @@ export async function prepare(
   };
 }
 export type Review = Awaited<ReturnType<typeof prepare>>;
+export type Pending = {
+  signature: string;
+  network: Network;
+  expiry: string;
+  owner: string;
+  record: string;
+  action: string;
+};
+const pendingKey = (network: Network) => "lamoo.tx." + network;
+export function pendingReceipt(network: Network): Pending | undefined {
+  try {
+    const r = JSON.parse(localStorage.getItem(pendingKey(network)) || "null") as Pending | null;
+    if (
+      r &&
+      r.network === network &&
+      K.isSignature(r.signature) &&
+      K.isAddress(r.owner) &&
+      K.isAddress(r.record) &&
+      typeof r.action === "string" &&
+      /^\d{1,20}$/.test(r.expiry)
+    )
+      return r;
+  } catch {
+    /* A missing browser history never triggers a send. */
+  }
+  return undefined;
+}
+export function clearReceipt(network: Network, id: string) {
+  if (pendingReceipt(network)?.signature === id) localStorage.removeItem(pendingKey(network));
+}
+export async function resolveReceipt(rpc: LaunchRPC, receipt: Pending) {
+  await cluster(rpc, receipt.network);
+  const { value } = await rpc
+    .getSignatureStatuses([K.signature(receipt.signature)], { searchTransactionHistory: true })
+    .send();
+  const state = value[0];
+  if (state?.err) return "failed";
+  if (state?.confirmationStatus === "finalized") return "finalized";
+  if (
+    !state &&
+    (await rpc.getBlockHeight({ commitment: "finalized" }).send()) > BigInt(receipt.expiry)
+  )
+    return "expired";
+  return "pending";
+}
+
 export function signedPacket(review: Review, bytes: Uint8Array) {
   const response = K.getTransactionDecoder().decode(bytes);
   const { tx, owner } = review;
@@ -123,20 +203,59 @@ export function signedPacket(review: Review, bytes: Uint8Array) {
   return signed;
 }
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-export async function submit(review: Review, w: Session, pending: (id: string) => void) {
+export async function submit(
+  review: Review,
+  w: Session,
+  pending: (id: string) => void,
+  record: string,
+  action: string,
+) {
+  const { rpc, network } = review;
+  if (pendingReceipt(network))
+    throw Error("Check your pending transaction before submitting another.");
+  if (w.network !== network) throw Error("Wallet network changed. Reconnect.");
+  await Promise.all([cluster(rpc, network), review.check()]);
+
   if (w.actor.address !== review.owner || Date.now() - review.created > 55000)
     throw Error("Review expired or wallet changed. Review again.");
   const signed = signedPacket(
     review,
     await w.sign(new Uint8Array(K.getTransactionEncoder().encode(review.tx))),
   );
-  await Promise.all([cluster(), verified(review.profile)]);
+  await Promise.all([cluster(rpc, network), review.check()]);
+  if (Date.now() - review.created > 55000)
+    throw Error("Wallet approval took too long. Review again. Nothing sent.");
   const wire = K.getBase64EncodedWireTransaction(signed);
+  const { value: before } = await rpc
+    .getBalance(w.actor.address, { commitment: "confirmed" })
+    .send();
   const { value: sim } = await rpc
-    .simulateTransaction(wire, { encoding: "base64", sigVerify: true, commitment: "confirmed" })
+    .simulateTransaction(wire, {
+      encoding: "base64",
+      sigVerify: true,
+      commitment: "confirmed",
+      accounts: { addresses: [w.actor.address], encoding: "base64" },
+    })
     .send();
   if (sim.err) throw simError(sim.logs, sim.err);
+  const after = sim.accounts?.[0]?.lamports;
+  if (after == null || after - before < review.delta)
+    throw Error("The simulated wallet balance change got worse. Nothing sent. Review again.");
   const id = K.getSignatureFromTransaction(signed);
+  const receipt: Pending = {
+    signature: id,
+    network,
+    owner: w.actor.address,
+    expiry: review.expiry.toString(),
+    record,
+    action,
+  };
+  if (pendingReceipt(network)) throw Error("Another submission is pending. Check it first.");
+  try {
+    localStorage.setItem(pendingKey(network), JSON.stringify(receipt));
+  } catch {
+    throw Error("Enable browser storage for transaction recovery. Nothing sent.");
+  }
   pending(id);
   try {
     const sig = await rpc
@@ -158,10 +277,17 @@ export async function submit(review: Review, w: Session, pending: (id: string) =
       .send()
       .catch(() => null);
     const result = s?.value[0];
-    if (result?.err)
-      throw Error("Devnet rejected this transaction. Inspect the signature for logs.");
-    if (result?.confirmationStatus === "confirmed" || result?.confirmationStatus === "finalized")
+    if (result?.err) {
+      clearReceipt(network, id);
+      throw Error("Solana rejected this transaction. Inspect the signature for logs.");
+    }
+    if (
+      result?.confirmationStatus === "finalized" ||
+      (network === "devnet" && result?.confirmationStatus === "confirmed")
+    ) {
+      clearReceipt(network, id);
       return id;
+    }
   }
   throw Error("Confirmation pending. Check the signature and refresh before trying again.");
 }

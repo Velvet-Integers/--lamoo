@@ -7,7 +7,7 @@ export const Route = createFileRoute("/launch")({
       {
         name: "description",
         content:
-          "Test a Solana launch on devnet. Verify supply, fees and liquidity terms before minting. Read the passport without a wallet.",
+          "Check Solana mainnet deployment or try a launch on devnet. Verify supply, fees and liquidity terms before minting. Read the passport without a wallet.",
       },
     ],
   }),

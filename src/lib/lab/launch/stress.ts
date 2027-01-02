@@ -4,7 +4,8 @@ import {
   getFeeOnAmount,
 } from "@meteora-ag/dynamic-bonding-curve-sdk/math";
 import type { Config } from "./net";
-import { travel, profiles } from "./policy";
+import { development, type Registry } from "./chain";
+import { travel } from "./policy";
 
 type State = {
   sqrt: bigint;
@@ -60,7 +61,8 @@ type Node = { s: State; visits: number; reward: number; kids: Node[] };
 function node(s: State): Node {
   return { s, visits: 0, reward: 0, kids: [] };
 }
-export function crash(c: Config, index: number, days: number) {
+export function crash(c: Config, index: number, days: number, registry: Registry = development) {
+  const { profiles } = registry;
   if (
     c.migrationQuoteThreshold !== BigInt(profiles[index]!.threshold) ||
     c.poolFees.dynamicFee.initialized

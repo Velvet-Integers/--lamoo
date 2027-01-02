@@ -4,8 +4,6 @@ import {
   ruleNames,
   choices,
   display,
-  certificate,
-  explore,
   short,
   sourceFor,
   travel,
@@ -14,7 +12,7 @@ import {
 } from "@/lib/lab/launch/policy";
 import { crash } from "@/lib/lab/launch/stress";
 import type { Config } from "@/lib/lab/launch/net";
-import deployment from "@/lib/lab/launch/deployment.json";
+import { explorer, type Registry, type Network } from "@/lib/lab/launch/chain";
 
 export function FileLink({
   filename,
@@ -31,25 +29,35 @@ export function FileLink({
     </a>
   );
 }
-export function PublicKey({ label, value }: { label: string; value: string }) {
+export function PublicKey({
+  label,
+  value,
+  network,
+}: {
+  label: string;
+  value: string;
+  network: Network;
+}) {
   return (
     <div className="lm-key">
       <span>{label}</span>
-      <a href={explore(value)} target="_blank" rel="noreferrer" title={value}>
+      <a href={explorer(network, value)} target="_blank" rel="noreferrer" title={value}>
         {value} ↗
       </a>
     </div>
   );
 }
 type Props = {
+  registry: Registry;
   d: Draft;
   config: Config | undefined;
   source: string;
   change?: (limits: Draft["limits"]) => void;
   passport?: Passport | undefined;
 };
-export function Checks({ d, config, source, change, passport }: Props) {
-  const { config: p, mask, actual, bounds, slot } = inspect(d);
+export function Checks({ d, config, source, change, passport, registry }: Props) {
+  const { network, deployment, certificate } = registry;
+  const { config: p, mask, actual, bounds, slot } = inspect(d, registry);
   const [days, setDays] = useState(30);
   const [result, setResult] = useState<ReturnType<typeof crash>>();
   const [error, setError] = useState("");
@@ -62,7 +70,7 @@ export function Checks({ d, config, source, change, passport }: Props) {
     if (config)
       try {
         setError("");
-        setResult(crash(config, d.profile, days));
+        setResult(crash(config, d.profile, days, registry));
       } catch (e) {
         setError(String(e));
       }
@@ -134,13 +142,13 @@ export function Checks({ d, config, source, change, passport }: Props) {
               <FileLink
                 filename={(passport?.id || "Lamoo") + ".lean"}
                 label="Replay this proof"
-                data={sourceFor(d, source)}
+                data={sourceFor(d, source, registry)}
               />
             )}
-            <a href={explore(p.address)} target="_blank" rel="noreferrer">
+            <a href={explorer(network, p.address)} target="_blank" rel="noreferrer">
               Curve {short(p.address)} ↗
             </a>
-            <a href={explore(deployment.program)} target="_blank" rel="noreferrer">
+            <a href={explorer(network, deployment.program)} target="_blank" rel="noreferrer">
               Program ↗
             </a>
           </div>

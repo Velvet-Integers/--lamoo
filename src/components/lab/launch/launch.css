@@ -432,3 +432,131 @@
     transition: none;
   }
 }
+.lm-networks {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  align-items: center;
+}
+.lm-networks a {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  border: 1px solid var(--ink);
+  padding: 8px 18px;
+  text-decoration: none;
+  font: 600 13px var(--font-mono);
+}
+.lm-networks a[aria-current] {
+  background: var(--ink);
+  color: var(--terminal-acid);
+}
+.lm-networks a[data-real][aria-current] {
+  background: var(--signal);
+  color: white;
+}
+.lm-networks span {
+  margin-left: auto;
+}
+.lm-install {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: var(--gap);
+  align-items: start;
+}
+.lm-install .lm-panel {
+  min-width: 0;
+}
+.lm-flight {
+  background: var(--ink);
+  color: var(--paper);
+}
+.lm-flight h2,
+.lm-flight b {
+  color: var(--terminal-acid);
+}
+.lm-flight progress {
+  width: 100%;
+  height: 14px;
+  accent-color: var(--terminal-acid);
+}
+.lm-stages {
+  display: grid;
+  margin-block: 18px;
+  font: 13px/1.65 var(--font-mono);
+}
+.lm-stages > div {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 10px 0;
+  border-bottom: 1px dotted currentColor;
+}
+.lm-spec {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px;
+  align-items: center;
+  grid-column: 1/-1;
+}
+.lm-spec img {
+  max-width: 100%;
+  object-fit: cover;
+  border: 1px solid;
+}
+.lm-targets {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid;
+}
+.lm-targets > div {
+  padding: 16px;
+  display: grid;
+  gap: 6px;
+  font: 13px var(--font-mono);
+}
+.lm-targets > div + div {
+  border-left: 1px solid;
+}
+.lm-targets strong {
+  font: 700 clamp(26px, 3vw, 40px) var(--font-display);
+  letter-spacing: -0.04em;
+}
+.lm-funds details {
+  margin-top: 15px;
+}
+.lm-ack {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block: 16px;
+}
+.lm-ack input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  flex-shrink: 0;
+  accent-color: var(--ink);
+}
+@media (max-width: 820px) {
+  .lm-install,
+  .lm-targets {
+    grid-template-columns: 1fr;
+  }
+  .lm-targets > div + div {
+    border-left: none;
+    border-top: 1px solid;
+  }
+  .lm-spec {
+    grid-template-columns: 1fr;
+  }
+  .lm-spec img {
+    display: none;
+  }
+  .lm-networks span {
+    margin-left: 0;
+  }
+}
