@@ -10,11 +10,13 @@ Give one task to three different interfaces. Try each one on the same data, time
 
 ## Lean 4 launchpad
 
-[Try it on Solana devnet](https://lamoo.app/launch) · [Reproduce the proof and check transactions](docs/launch.md)
+[Mainnet status and deployment](https://lamoo.app/launch?network=mainnet) · [Operator guide](docs/mainnet.md) · [Try it on devnet](https://lamoo.app/launch) · [Reproduce the devnet proof and transactions](docs/launch.md)
 
 Compare a creator’s promises with a real Meteora configuration. Test liquidity access over time, simulate a stalled migration and inspect the token passport. A failed rule blocks launch and lets a second wallet claim the funded bounty. A passing record can launch after review. Lean verifies the stated policy. The guard and the client check its application to the launch.
 
-Open the [blocked proposal](https://lamoo.app/launch?passport=79CcvzVCJAyGWDm7dorjkNryAXLmZuHEN9jPPevVkhkJ) or [graduated pool](https://lamoo.app/launch?passport=7ziVosRnMF4YgYNy411sZzuadY53x5FcGCWsrWr7eWCR) without a wallet. Only devnet test tokens are supported.
+Try the devnet [blocked proposal](https://lamoo.app/launch?passport=79CcvzVCJAyGWDm7dorjkNryAXLmZuHEN9jPPevVkhkJ) or [graduated pool](https://lamoo.app/launch?passport=7ziVosRnMF4YgYNy411sZzuadY53x5FcGCWsrWr7eWCR) without a wallet. Existing links default to devnet and use test tokens.
+
+On mainnet, Vault graduates at **200 SOL**, Vesting at **400 SOL** and Liquid at **600 SOL** in the curve’s quote reserve. Each curve can migrate to a Meteora DAMM v2 pool once the target is reached. The app checks the deployed guard, upgrade authority and three registered configurations before opening mainnet launches. The operator reviews and signs each setup step separately. Publishing the site does not deploy the program. Mainnet signatures can spend real SOL.
 
 ## What happens next?
 

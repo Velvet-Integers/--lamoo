@@ -1,8 +1,10 @@
-# Lean 4 launchpad
+# Lean 4 launchpad on devnet
+
+For the real-SOL deployment, see the [mainnet operator guide](mainnet.md). All examples and transactions below use devnet.
 
 [Open the launchpad](https://lamoo.app/launch) · [Read the policy](../public/launch/Policy.lean) · [Inspect the guard](../tools/launch/guard.c) · [Transaction log](../tools/launch/receipts.json)
 
-Use **Solana devnet only**. You can inspect and reproduce checks without signing in. Signing requires a compatible Wallet Standard wallet with Solana devnet transaction support. Use test SOL from the [Solana faucet](https://faucet.solana.com/). The lab never asks for a seed phrase or signing key.
+Use **Solana devnet** for this exercise. You can inspect and reproduce checks without signing in. Signing requires a compatible Wallet Standard wallet with Solana devnet transaction support. Use test SOL from the [Solana faucet](https://faucet.solana.com/). The lab never asks for a seed phrase or signing key.
 
 ## A five-minute trial
 
