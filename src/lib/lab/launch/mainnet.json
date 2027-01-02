@@ -1,0 +1,45 @@
+{
+  "genesis": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+  "owner": "42icp16Rn22oX767i6Wv1BDYWnQf2ZsX72i3uEB1RjWy",
+  "program": "GE7oaJW5TcAsUHm7thFLnt8PechSS9vF5v29reS5RPfK",
+  "programData": "GuMZ7Dspt7sbKw2nqgyjEWmuLatN6GNEBM6kcDpjayBM",
+  "buffer": "HMUuPCMBvyMYPj13tEKyXYnm7ZrU4Ej2h3yH3BNUCCPu",
+  "registry": "CKxK65FhwhZ4G2NanfhfiXYQZwjkPn3hUtztjUJHbnBV",
+  "seed": {
+    "program": "lamoo.guard.v1",
+    "buffer": "lamoo.upload.v1",
+    "registry": "lamoo.curves.v1"
+  },
+  "profiles": [
+    {
+      "hash": "9fd9eb2fbfddea19c7c74f3603a205f17c0653a14c41271870736d5a649cee06",
+      "supply": 1000000000,
+      "fee": 100,
+      "permanent": 100,
+      "threshold": 200000000000,
+      "cliff": 0,
+      "frequency": 0,
+      "periods": 0
+    },
+    {
+      "hash": "70a1b12e1cd6060eb792d1b29e92268e4f52347832f102ecad858be3bbbccab4",
+      "supply": 100000000,
+      "fee": 50,
+      "permanent": 75,
+      "threshold": 400000000000,
+      "cliff": 2592000,
+      "frequency": 518400,
+      "periods": 10
+    },
+    {
+      "hash": "a70f22472c3658c4911243721a546dd3d52bcaa09ab25e83a45b6db949ba601e",
+      "supply": 10000000,
+      "fee": 150,
+      "permanent": 50,
+      "threshold": 600000000000,
+      "cliff": 0,
+      "frequency": 0,
+      "periods": 0
+    }
+  ]
+}
