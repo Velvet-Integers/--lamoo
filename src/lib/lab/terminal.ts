@@ -22,6 +22,7 @@ type Nav = (
     | "/work"
     | "/auth"
     | "/drive"
+    | "/launch"
     | "/daily"
     | { lab: string }
     | { daily: string },
@@ -85,6 +86,7 @@ export const COMMANDS: { name: string; usage: string; about: string }[] = [
   { name: "gallery", usage: "gallery [frame number]", about: "Open the film viewer" },
   { name: "enterprise", usage: "enterprise", about: "Open the challenger lab" },
   { name: "drive", usage: "drive", about: "Open The Agent Driving Test" },
+  { name: "launch", usage: "launch", about: "Open the Lean 4 launchpad on devnet" },
   { name: "sol2lean", usage: "sol2lean", about: "Port an Anchor model to Lean 4 locally" },
   { name: "work", usage: "work", about: "Open My work" },
   { name: "home", usage: "home", about: "Back to the lab" },
@@ -253,6 +255,9 @@ export async function execute(raw: string, nav: Nav): Promise<void> {
         text: `Film viewer open at frame ${frameCount(getViewer().index)}: ${FRAMES[getViewer().index]?.caption}.`,
       });
     }
+    case "launch":
+      print({ kind: "ok", text: "Opening the devnet launchpad." });
+      return nav("/launch");
     case "drive":
       print({ kind: "ok", text: "Opening The Agent Driving Test." });
       return nav("/drive");

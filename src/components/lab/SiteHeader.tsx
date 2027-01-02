@@ -10,6 +10,7 @@ import { setTerminalOpen } from "@/lib/lab/terminal";
 const LINKS = [
   { to: "/", label: "Lab" },
   { to: "/gallery", label: "Gallery" },
+  { to: "/launch", label: "Launchpad" },
   { to: "/drive", label: "Driving test" },
   { to: "/enterprise", label: "Enterprise" },
   { to: "/sol2lean", label: "Solana" },
@@ -34,7 +35,7 @@ export function SiteHeader() {
           />
           <Wordmark className="h-6" />
         </Link>
-        <nav aria-label="Main" className="hidden justify-center gap-3 min-[1300px]:flex 2xl:gap-6">
+        <nav aria-label="Main" className="hidden justify-center gap-3 min-[1420px]:flex 2xl:gap-6">
           {LINKS.map((l) => (
             <Link
               key={l.to}
@@ -82,7 +83,7 @@ export function SiteHeader() {
           </button>
           <Dialog.Root open={menu} onOpenChange={setMenu}>
             <Dialog.Trigger
-              className="btn-line h-9 !px-3 min-[1300px]:hidden"
+              className="btn-line h-9 !px-3 min-[1420px]:hidden"
               aria-label="Open menu"
             >
               Menu

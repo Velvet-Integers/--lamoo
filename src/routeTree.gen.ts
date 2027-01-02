@@ -15,9 +15,11 @@ import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as DailyRouteImport } from './routes/daily'
 import { Route as DriveRouteImport } from './routes/drive'
 import { Route as GalleryRouteImport } from './routes/gallery'
+import { Route as LaunchRouteImport } from './routes/launch'
 import { Route as Sol2leanRouteImport } from './routes/sol2lean'
 import { Route as WorkRouteImport } from './routes/work'
 import { Route as ApiDriveRouteImport } from './routes/api/drive'
+import { Route as ApiLaunchMetaRouteImport } from './routes/api/launch-meta'
 import { Route as EnterpriseIndexRouteImport } from './routes/enterprise/index'
 import { Route as EnterpriseIdRouteImport } from './routes/enterprise/$id'
 import { Route as JoinTokenRouteImport } from './routes/join/$token'
@@ -57,6 +59,11 @@ const GalleryRoute = GalleryRouteImport.update({
   path: '/gallery',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LaunchRoute = LaunchRouteImport.update({
+  id: '/launch',
+  path: '/launch',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Sol2leanRoute = Sol2leanRouteImport.update({
   id: '/sol2lean',
   path: '/sol2lean',
@@ -70,6 +77,11 @@ const WorkRoute = WorkRouteImport.update({
 const ApiDriveRoute = ApiDriveRouteImport.update({
   id: '/api/drive',
   path: '/api/drive',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiLaunchMetaRoute = ApiLaunchMetaRouteImport.update({
+  id: '/api/launch-meta',
+  path: '/api/launch-meta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EnterpriseIndexRoute = EnterpriseIndexRouteImport.update({
@@ -120,9 +132,11 @@ export interface FileRoutesByFullPath {
   '/daily': typeof DailyRoute
   '/drive': typeof DriveRoute
   '/gallery': typeof GalleryRoute
+  '/launch': typeof LaunchRoute
   '/sol2lean': typeof Sol2leanRoute
   '/work': typeof WorkRoute
   '/api/drive': typeof ApiDriveRoute
+  '/api/launch-meta': typeof ApiLaunchMetaRoute
   '/enterprise/$id': typeof EnterpriseIdRoute
   '/join/$token': typeof JoinTokenRoute
   '/lab/$id': typeof LabIdRoute
@@ -139,9 +153,11 @@ export interface FileRoutesByTo {
   '/daily': typeof DailyRoute
   '/drive': typeof DriveRoute
   '/gallery': typeof GalleryRoute
+  '/launch': typeof LaunchRoute
   '/sol2lean': typeof Sol2leanRoute
   '/work': typeof WorkRoute
   '/api/drive': typeof ApiDriveRoute
+  '/api/launch-meta': typeof ApiLaunchMetaRoute
   '/enterprise/$id': typeof EnterpriseIdRoute
   '/join/$token': typeof JoinTokenRoute
   '/lab/$id': typeof LabIdRoute
@@ -159,9 +175,11 @@ export interface FileRoutesById {
   '/daily': typeof DailyRoute
   '/drive': typeof DriveRoute
   '/gallery': typeof GalleryRoute
+  '/launch': typeof LaunchRoute
   '/sol2lean': typeof Sol2leanRoute
   '/work': typeof WorkRoute
   '/api/drive': typeof ApiDriveRoute
+  '/api/launch-meta': typeof ApiLaunchMetaRoute
   '/enterprise/$id': typeof EnterpriseIdRoute
   '/join/$token': typeof JoinTokenRoute
   '/lab/$id': typeof LabIdRoute
@@ -180,9 +198,11 @@ export interface FileRouteTypes {
     | '/daily'
     | '/drive'
     | '/gallery'
+    | '/launch'
     | '/sol2lean'
     | '/work'
     | '/api/drive'
+    | '/api/launch-meta'
     | '/enterprise/$id'
     | '/join/$token'
     | '/lab/$id'
@@ -199,9 +219,11 @@ export interface FileRouteTypes {
     | '/daily'
     | '/drive'
     | '/gallery'
+    | '/launch'
     | '/sol2lean'
     | '/work'
     | '/api/drive'
+    | '/api/launch-meta'
     | '/enterprise/$id'
     | '/join/$token'
     | '/lab/$id'
@@ -218,9 +240,11 @@ export interface FileRouteTypes {
     | '/daily'
     | '/drive'
     | '/gallery'
+    | '/launch'
     | '/sol2lean'
     | '/work'
     | '/api/drive'
+    | '/api/launch-meta'
     | '/enterprise/$id'
     | '/join/$token'
     | '/lab/$id'
@@ -238,9 +262,11 @@ export interface RootRouteChildren {
   DailyRoute: typeof DailyRoute
   DriveRoute: typeof DriveRoute
   GalleryRoute: typeof GalleryRoute
+  LaunchRoute: typeof LaunchRoute
   Sol2leanRoute: typeof Sol2leanRoute
   WorkRoute: typeof WorkRoute
   ApiDriveRoute: typeof ApiDriveRoute
+  ApiLaunchMetaRoute: typeof ApiLaunchMetaRoute
   EnterpriseIdRoute: typeof EnterpriseIdRoute
   JoinTokenRoute: typeof JoinTokenRoute
   LabIdRoute: typeof LabIdRoute
@@ -295,6 +321,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GalleryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/launch': {
+      id: '/launch'
+      path: '/launch'
+      fullPath: '/launch'
+      preLoaderRoute: typeof LaunchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sol2lean': {
       id: '/sol2lean'
       path: '/sol2lean'
@@ -314,6 +347,13 @@ declare module '@tanstack/react-router' {
       path: '/api/drive'
       fullPath: '/api/drive'
       preLoaderRoute: typeof ApiDriveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/launch-meta': {
+      id: '/api/launch-meta'
+      path: '/api/launch-meta'
+      fullPath: '/api/launch-meta'
+      preLoaderRoute: typeof ApiLaunchMetaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/enterprise/': {
@@ -382,9 +422,11 @@ const rootRouteChildren: RootRouteChildren = {
   DailyRoute: DailyRoute,
   DriveRoute: DriveRoute,
   GalleryRoute: GalleryRoute,
+  LaunchRoute: LaunchRoute,
   Sol2leanRoute: Sol2leanRoute,
   WorkRoute: WorkRoute,
   ApiDriveRoute: ApiDriveRoute,
+  ApiLaunchMetaRoute: ApiLaunchMetaRoute,
   EnterpriseIdRoute: EnterpriseIdRoute,
   JoinTokenRoute: JoinTokenRoute,
   LabIdRoute: LabIdRoute,
